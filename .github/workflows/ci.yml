@@ -1,0 +1,35 @@
+# Continuous integration for the MedGuard Saudi prototype.
+# The app is plain Vanilla JS with no build step and no dependencies, so CI
+# runs fast static checks that catch the regressions this project actually
+# hits: JS syntax errors, broken ar/en translation parity, and seed-data
+# integrity (dangling patient/medication references).
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+jobs:
+  static-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Syntax check (app.js, data.js)
+        run: |
+          node --check app.js
+          node --check data.js
+
+      - name: Translation keys (ar/en parity)
+        run: node tests/check-translations.js
+
+      - name: Seed data invariants
+        run: node tests/check-seed.js
