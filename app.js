@@ -749,6 +749,9 @@ const micSVG = s => `<svg width="${s}" height="${s}" viewBox="0 0 120 120" aria-
 // Load the widget bundle once, only when the assistant screen is first opened.
 function ensureAssistScript() {
   if (elLoaded || !AGENT_ID) return;
+  // Guard against a retry appending a second bundle: a re-executed bundle would
+  // re-run customElements.define and throw on redefinition.
+  if (document.querySelector('script[src*="convai-widget-embed"]')) { elLoaded = true; return; }
   const s = document.createElement("script");
   s.src = "https://unpkg.com/@elevenlabs/convai-widget-embed";
   s.async = true;
