@@ -90,7 +90,8 @@ ar: {
   prnToday: "اليوم", prnOf: "من", limitReached: "بلغتَ الحد اليومي المحدد من الطبيب لهذا الدواء", limitNote: "راجع الصيدلي أو الطبيب قبل تناول المزيد", nextIn: "يمكن تسجيل جرعة أخرى بعد", hours: "ساعة", minutes: "دقيقة",
   prnLimitTitle: "حد «عند الحاجة» اليومي", maxDaily: "الحد الأقصى اليومي (عدد الجرعات)", minInterval: "أقل فاصل بين الجرعات (ساعات)", enforcement: "عند بلوغ الحد", enfBlock: "منع تسجيل جرعة إضافية", enfWarn: "السماح مع تحذير",
   needLimit: "حدّد الحد الأقصى اليومي (جرعة واحدة على الأقل)", blockWarnT: "تجاوز الحد اليومي", blockWarnQ: "هذه الجرعة تتجاوز الحد اليومي أو الفاصل الزمني الذي حدده الطبيب. هل تريد تسجيلها مع تسجيل تحذير للصيدلي؟", forceTake: "تسجيل مع تحذير",
-  openAssist: "افتح المساعد الصوتي", assistNetErr: "تعذر تحميل المساعد الصوتي. تأكد من الاتصال بالإنترنت ثم أعد المحاولة.", retry: "إعادة المحاولة"
+  openAssist: "افتح المساعد الصوتي", assistNetErr: "تعذر تحميل المساعد الصوتي. تأكد من الاتصال بالإنترنت ثم أعد المحاولة.", retry: "إعادة المحاولة",
+  missedTitle: "جرعة لم تُؤخذ في وقتها", missedTakeBtn: "سجّل الجرعة الآن", missedRemindBtn: "ذكّره الآن", missedHandled: "أُرسل التذكير", missedClosed: "انتهى يومها بلا تسجيل", missedTaken: "سُجّلت متأخرة"
 },
 en: {
   tagline: "One medication record for patient, caregiver and pharmacist, with a voice assistant that speaks Saudi Arabic.",
@@ -149,7 +150,8 @@ en: {
   prnToday: "Today", prnOf: "of", limitReached: "You have reached the daily limit set by the doctor for this medicine", limitNote: "Check with your pharmacist or doctor before taking more", nextIn: "Next dose can be recorded in", hours: "h", minutes: "min",
   prnLimitTitle: "Daily as-needed limit", maxDaily: "Maximum doses per day", minInterval: "Minimum time between doses (hours)", enforcement: "When the limit is reached", enfBlock: "Block extra doses", enfWarn: "Allow with a warning",
   needLimit: "Set the maximum daily limit (at least 1 dose)", blockWarnT: "Daily limit exceeded", blockWarnQ: "This dose exceeds the daily limit or minimum interval set by the doctor. Record it with a warning to the pharmacist?", forceTake: "Record with warning",
-  openAssist: "Open the voice assistant", assistNetErr: "Could not load the voice assistant. Check your connection and try again.", retry: "Retry"
+  openAssist: "Open the voice assistant", assistNetErr: "Could not load the voice assistant. Check your connection and try again.", retry: "Retry",
+  missedTitle: "A dose was not taken on time", missedTakeBtn: "Record dose now", missedRemindBtn: "Remind now", missedHandled: "Reminder sent", missedClosed: "Day ended without a dose", missedTaken: "Recorded late"
 }};
 const t = k => T[lang][k] ?? T.ar[k] ?? k;
 const L = (o, f) => o ? (o[f + "_" + lang] ?? o[f + "_ar"] ?? o[f + "_en"] ?? "") : "";
@@ -337,11 +339,11 @@ function doseState(x) {
   const late = mins(nowHM()) - mins(x.tm);
   return late > 120 ? "overdue" : late >= -45 ? "due" : "upcoming";
 }
-function logDose(mid, sch, override) {
+function logDose(mid, sch, override, by) {
   const m = byId("patient_meds", mid); if (!m) return;
   const s = sch || nowISO();
   const late = !!sch && mins(nowHM()) - mins(s.slice(11, 16)) > 60;
-  const log = { id: uid("L"), patient_med_id: mid, scheduled_at: s, taken_at: nowISO(), status: late ? "late" : "taken", recorded_by: "patient" };
+  const log = { id: uid("L"), patient_med_id: mid, scheduled_at: s, taken_at: nowISO(), status: late ? "late" : "taken", recorded_by: by || "patient" };
   if (override) log.override = true;
   db.dose_logs.push(log);
   m.qty_remaining_est = Math.max(0, (m.qty_remaining_est || 0) - (m.dose_tabs || 1));
@@ -402,6 +404,67 @@ function prnState(m) {
   const since = last ? (Date.now() - dateOf(last).getTime()) / 60000 : Infinity;
   const intervalLeft = m.min_interval_minutes ? Math.max(0, m.min_interval_minutes - since) : 0;
   return { doses, maxDoses: maxD, atLimit: !!maxD && doses >= maxD, intervalLeft };
+}
+
+/* ---------- feature 8: caregiver missed-dose alerts ----------
+   Dose Occurrence (what was scheduled) is separated from Dose Event (what
+   actually happened). When a scheduled occurrence stays untaken past the
+   grace window, an alert record is written to db.missed_alerts and surfaced
+   in the caregiver home with two actions: record the dose on the patient's
+   behalf, or send a reminder. PRN medicines never generate missed-dose
+   alerts (feature 7 rule). Without a backend this is an in-app simulation;
+   a real deployment would push the same record over FCM, honouring the same
+   quiet-hours rule recorded here for audit. */
+const MISSED_GRACE_MIN = 120; // aligns with doseState()'s "overdue" threshold
+const isQuietHours = (hm = nowHM()) => { const m = mins(hm); return m >= 22 * 60 || m < 7 * 60; };
+
+// Scheduled occurrences (non-PRN, approved) that are past the grace window
+// and have no dose event recorded.
+function missedOccurrences(pid) {
+  return dosesToday(pid).filter(x => !x.log && mins(nowHM()) - mins(x.tm) > MISSED_GRACE_MIN);
+}
+
+// Sync db.missed_alerts with reality. Idempotent and deduped by
+// patient_med_id + scheduled_at (one record per occurrence). Returns true
+// only when something changed, so render() saves (and broadcasts) just once
+// — otherwise two tabs would ping-pong re-renders forever.
+function syncMissedAlerts() {
+  let changed = false;
+  const cas = db.missed_alerts = db.missed_alerts || [];
+  const open = () => cas.filter(a => a.status === "new" || a.status === "reminded");
+  // 1) auto-resolve alerts whose dose event arrived (recorded late)
+  open().forEach(a => {
+    const taken = db.dose_logs.find(l => l.patient_med_id === a.patient_med_id && l.scheduled_at === a.scheduled_at && (l.status === "taken" || l.status === "late"));
+    if (taken) { a.status = "resolved"; a.resolved_at = nowISO(); a.resolved_reason = "dose_taken"; changed = true; }
+  });
+  // 2) close stale open alerts from previous days (audit trail, no nagging)
+  open().forEach(a => {
+    if (a.scheduled_at.slice(0, 10) < today()) { a.status = "closed"; a.resolved_at = nowISO(); a.resolved_reason = "day_ended"; changed = true; }
+  });
+  // 3) create records for currently missed occurrences
+  db.patients.forEach(p => missedOccurrences(p.id).forEach(x => {
+    if (!cas.some(a => a.patient_med_id === x.m.id && a.scheduled_at === x.sch)) {
+      cas.push({ id: uid("MA"), patient_id: p.id, patient_med_id: x.m.id, scheduled_at: x.sch, status: "new", created_at: nowISO(), notified_at: null, resolved_at: null, resolved_reason: null, quiet_hours: isQuietHours() });
+      changed = true;
+    }
+  }));
+  return changed;
+}
+
+// Caregiver banner: open missed-dose alerts for today, with per-alert actions.
+// During quiet hours (22:00-07:00) the banner renders in a softer style; a
+// real push deployment would suppress delivery entirely in that window.
+function missedAlertBanner(p) {
+  const open = (db.missed_alerts || []).filter(a => a.patient_id === p.id && a.scheduled_at.slice(0, 10) === today() && (a.status === "new" || a.status === "reminded"));
+  if (!open.length) return "";
+  const rows = open.map(a => {
+    const m = byId("patient_meds", a.patient_med_id); if (!m) return "";
+    const d = drugOf(m);
+    return `<div class="row" style="margin-top:10px">${sticker(m, "md")}<div style="flex:1 1 200px"><b>${esc(L(d, "brand"))}</b><p class="small muted">${timeLabel(a.scheduled_at.slice(11, 16))}${a.status === "reminded" ? ` · ✓ ${t("missedHandled")}` : ""}</p></div>
+    <button class="btn" data-act="missed-take" data-a="${a.id}">${t("missedTakeBtn")}</button>
+    ${a.status === "new" ? `<button class="btn ghost" data-act="missed-remind" data-a="${a.id}">${t("missedRemindBtn")}</button>` : ""}</div>`;
+  }).join("");
+  return `<div class="missed-banner ${isQuietHours() ? "quiet" : ""}" role="alert"><b>⏰ ${t("missedTitle")}</b>${rows}</div>`;
 }
 
 /* ---------- state + ui helpers ---------- */
@@ -554,7 +617,7 @@ function vCare() {
   const tabs = [["home", t("cHome")], ["add", t("cAdd")], ["profile", t("cProfile")], ["log", t("cLog")], ["appts", t("cAppts")], ["send", t("cSend")]];
   const views = { home: cHome, add: cAdd, profile: cProfile, log: cLog, appts: cAppts, send: cSend };
   return `<div class="row"><div><h1>${t("careFor")} ${esc(L(p, "name"))}</h1><p class="muted">${esc(L(u, "name"))} · ${esc(u.relation_ar && lang === "ar" ? u.relation_ar : "")} <span class="chip ok">✓ ${t("consented")}</span></p></div></div>` +
-   careApptBanner(p) + tabBar("cTab", tabs) + (views[S.cTab] || cHome)(p);
+   missedAlertBanner(p) + careApptBanner(p) + tabBar("cTab", tabs) + (views[S.cTab] || cHome)(p);
 }
 function cHome(p) {
   const ds = dosesToday(p.id), due = ds.filter(x => mins(x.tm) <= mins(nowHM()));
@@ -845,6 +908,10 @@ function endAssistSession() {
 
 function render() {
   document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  // Feature 8: reconcile missed-dose alerts before building the DOM, so the
+  // caregiver banner always reflects the latest dose events. save() only fires
+  // when sync actually changed something (idempotent, no cross-tab loop).
+  const missedChanged = syncMissedAlerts();
   const r = route(); renderTop(r);
   const app = document.getElementById("app"); app.className = "view-" + r;
   const p = r === "patient" ? byId("patients", S.patientId) : null;
@@ -852,6 +919,7 @@ function render() {
   const onAssist = !!p && !!p.caregiver_consent && S.pTab === "assistant";
   const wasAssist = !document.getElementById("assist-view").hidden;
   app.innerHTML = r === "patient" ? vPatient() : r === "caregiver" ? vCare() : r === "clinic" ? vClinic() : vHome();
+  if (missedChanged) save();
   app.classList.toggle("view-assist", onAssist);
   const av = document.getElementById("assist-view");
   if (onAssist) {
@@ -920,6 +988,11 @@ document.addEventListener("click", e => {
     logDose(mid, b.dataset.s || null);
   }
   else if (a === "take-force") { const f = S.prnForce; S.prnForce = null; closeModal(); if (f) { (db.dose_blocks = db.dose_blocks || []).push({ id: uid("B"), patient_med_id: f.mid, at: nowISO(), reason: "override_warned" }); logDose(f.mid, f.sch, true); } }
+  // Feature 8: caregiver actions on a missed-dose alert. Recording the dose
+  // goes through logDose (status "late" past 60 min) and the alert resolves
+  // itself on the next render's sync (reason "dose_taken").
+  else if (a === "missed-take") { const al = byId("missed_alerts", b.dataset.a); if (al) logDose(al.patient_med_id, al.scheduled_at, false, "caregiver"); }
+  else if (a === "missed-remind") { const al = byId("missed_alerts", b.dataset.a); if (al && al.status === "new") { al.status = "reminded"; al.notified_at = nowISO(); save(); toast(t("apptReminded")); render(); } }
   else if (a === "openMed") openMed(mid, true);
   else if (a === "speak") playMed(byId("patient_meds", mid));
   else if (a === "share") openShare(mid, false);
