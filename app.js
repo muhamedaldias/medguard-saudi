@@ -457,10 +457,14 @@ function syncMissedAlerts() {
 // During quiet hours (22:00-07:00) the banner renders in a softer style; a
 // real push deployment would suppress delivery entirely in that window.
 function missedAlertBanner(p) {
-  const open = (db.missed_alerts || []).filter(a => a.patient_id === p.id && a.scheduled_at.slice(0, 10) === today() && (a.status === "new" || a.status === "reminded"));
+  // Only open alerts for today whose medicine still exists AND is still
+  // approved — a med deleted or rejected after the alert was created must not
+  // keep an actionable alert alive (nor render an empty alarming shell).
+  const open = (db.missed_alerts || []).filter(a => a.patient_id === p.id && a.scheduled_at.slice(0, 10) === today() && (a.status === "new" || a.status === "reminded"))
+    .filter(a => { const m = byId("patient_meds", a.patient_med_id); return m && m.status === "approved"; });
   if (!open.length) return "";
   const rows = open.map(a => {
-    const m = byId("patient_meds", a.patient_med_id); if (!m) return "";
+    const m = byId("patient_meds", a.patient_med_id); if (!m || m.status !== "approved") return "";
     const d = drugOf(m);
     return `<div class="row" style="margin-top:10px">${sticker(m, "md")}<div style="flex:1 1 200px"><b>${esc(L(d, "brand"))}</b><p class="small muted">${timeLabel(a.scheduled_at.slice(11, 16))}${a.status === "reminded" ? ` · ✓ ${t("missedHandled")}` : ""}</p></div>
     <button class="btn" data-act="missed-take" data-a="${a.id}">${t("missedTakeBtn")}</button>
@@ -1015,8 +1019,10 @@ document.addEventListener("click", e => {
   else if (a === "take-force") { const f = S.prnForce; S.prnForce = null; closeModal(); if (f) { (db.dose_blocks = db.dose_blocks || []).push({ id: uid("B"), patient_med_id: f.mid, at: nowISO(), reason: "override_warned" }); logDose(f.mid, f.sch, true); } }
   // Feature 8: caregiver actions on a missed-dose alert. Recording the dose
   // goes through logDose (status "late" past 60 min) and the alert resolves
-  // itself on the next render's sync (reason "dose_taken").
-  else if (a === "missed-take") { const al = byId("missed_alerts", b.dataset.a); if (al) logDose(al.patient_med_id, al.scheduled_at, false, "caregiver"); }
+  // itself on the next render's sync (reason "dose_taken"). The guard blocks
+  // duplicate recordings from a stale second tab or a fast double-click:
+  // only an open alert with no existing dose event for that occurrence acts.
+  else if (a === "missed-take") { const al = byId("missed_alerts", b.dataset.a); if (al && (al.status === "new" || al.status === "reminded") && !db.dose_logs.some(l => l.patient_med_id === al.patient_med_id && l.scheduled_at === al.scheduled_at && (l.status === "taken" || l.status === "late"))) logDose(al.patient_med_id, al.scheduled_at, false, "caregiver"); }
   else if (a === "missed-remind") { const al = byId("missed_alerts", b.dataset.a); if (al && al.status === "new") { al.status = "reminded"; al.notified_at = nowISO(); save(); toast(t("apptReminded")); render(); } }
   else if (a === "openMed") openMed(mid, true);
   else if (a === "speak") playMed(byId("patient_meds", mid));
