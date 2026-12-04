@@ -13,6 +13,14 @@
 <body>
 <header class="top" id="top"></header>
 <main id="app"></main>
+<!-- Voice assistant persistent host (feature 9): lives outside #app so re-renders never destroy a live session. -->
+<section id="assist-view" hidden>
+  <div class="card assist">
+    <div id="assist-chrome-top"></div>
+    <div id="assist-slot"></div>
+    <div id="assist-chrome-bottom"></div>
+  </div>
+</section>
 <div id="modal" class="modal" hidden></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="data.js"></script>

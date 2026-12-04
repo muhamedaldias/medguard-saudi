@@ -77,7 +77,8 @@ ar: {
   systemNote: "النظام يرفع التنبيهات فقط، والقرار للمختص.", ongoing: "مستمر", reviewDoneBy: "راجعه", male: "ذكر", female: "أنثى", dosesUnit: "جرعة",
   prnToday: "اليوم", prnOf: "من", limitReached: "بلغتَ الحد اليومي المحدد من الطبيب لهذا الدواء", limitNote: "راجع الصيدلي أو الطبيب قبل تناول المزيد", nextIn: "يمكن تسجيل جرعة أخرى بعد", hours: "ساعة", minutes: "دقيقة",
   prnLimitTitle: "حد «عند الحاجة» اليومي", maxDaily: "الحد الأقصى اليومي (عدد الجرعات)", minInterval: "أقل فاصل بين الجرعات (ساعات)", enforcement: "عند بلوغ الحد", enfBlock: "منع تسجيل جرعة إضافية", enfWarn: "السماح مع تحذير",
-  needLimit: "حدّد الحد الأقصى اليومي (جرعة واحدة على الأقل)", blockWarnT: "تجاوز الحد اليومي", blockWarnQ: "هذه الجرعة تتجاوز الحد اليومي أو الفاصل الزمني الذي حدده الطبيب. هل تريد تسجيلها مع تسجيل تحذير للصيدلي؟", forceTake: "تسجيل مع تحذير"
+  needLimit: "حدّد الحد الأقصى اليومي (جرعة واحدة على الأقل)", blockWarnT: "تجاوز الحد اليومي", blockWarnQ: "هذه الجرعة تتجاوز الحد اليومي أو الفاصل الزمني الذي حدده الطبيب. هل تريد تسجيلها مع تسجيل تحذير للصيدلي؟", forceTake: "تسجيل مع تحذير",
+  openAssist: "افتح المساعد الصوتي", assistNetErr: "تعذر تحميل المساعد الصوتي. تأكد من الاتصال بالإنترنت ثم أعد المحاولة.", retry: "إعادة المحاولة"
 },
 en: {
   tagline: "One medication record for patient, caregiver and pharmacist, with a voice assistant that speaks Saudi Arabic.",
@@ -123,7 +124,8 @@ en: {
   systemNote: "The system only raises alerts. The decision is the clinician's.", ongoing: "Ongoing", reviewDoneBy: "Reviewed by", male: "Male", female: "Female", dosesUnit: "doses",
   prnToday: "Today", prnOf: "of", limitReached: "You have reached the daily limit set by the doctor for this medicine", limitNote: "Check with your pharmacist or doctor before taking more", nextIn: "Next dose can be recorded in", hours: "h", minutes: "min",
   prnLimitTitle: "Daily as-needed limit", maxDaily: "Maximum doses per day", minInterval: "Minimum time between doses (hours)", enforcement: "When the limit is reached", enfBlock: "Block extra doses", enfWarn: "Allow with a warning",
-  needLimit: "Set the maximum daily limit (at least 1 dose)", blockWarnT: "Daily limit exceeded", blockWarnQ: "This dose exceeds the daily limit or minimum interval set by the doctor. Record it with a warning to the pharmacist?", forceTake: "Record with warning"
+  needLimit: "Set the maximum daily limit (at least 1 dose)", blockWarnT: "Daily limit exceeded", blockWarnQ: "This dose exceeds the daily limit or minimum interval set by the doctor. Record it with a warning to the pharmacist?", forceTake: "Record with warning",
+  openAssist: "Open the voice assistant", assistNetErr: "Could not load the voice assistant. Check your connection and try again.", retry: "Retry"
 }};
 const t = k => T[lang][k] ?? T.ar[k] ?? k;
 const L = (o, f) => o ? (o[f + "_" + lang] ?? o[f + "_ar"] ?? o[f + "_en"] ?? "") : "";
@@ -272,7 +274,9 @@ function vPatient() {
   const p = byId("patients", S.patientId);
   const head = `<div class="pv-head"><div><h1>${t("hello")} ${esc(L(p, "name").split(" ")[0])}</h1><p class="muted">${dateLabel(today())}</p></div></div>`;
   if (!p.caregiver_consent) return head + `<div class="card assist"><h2>${t("consentQ")}</h2><p class="muted">${esc(userName(p.caregiver_id))}</p><button class="btn big" data-act="consent">${t("consentYes")}</button></div>`;
-  const body = S.pTab === "assistant" ? pAssist() : S.pTab === "reminders" ? pReminders(p) : pToday(p);
+  // The assistant screen itself lives in the persistent #assist-view host;
+  // #app only renders the header and tab bar for this tab.
+  const body = S.pTab === "assistant" ? "" : S.pTab === "reminders" ? pReminders(p) : pToday(p);
   const sel = db.patients.map(x => `<option value="${x.id}" ${x.id === S.patientId ? "selected" : ""}>${esc(L(x, "name"))}</option>`).join("");
   return head + tabBar("pTab", [["today", t("todayT")], ["assistant", t("assistant")], ["reminders", t("reminders")]]) + body;
 }
@@ -296,12 +300,9 @@ function pToday(p) {
       : `<button class="btn big ghost" data-act="take" data-m="${m.id}" data-s="">${t("tookOne")}</button>${wait ? `<span class="warn">${t("nextIn")} ${fmtDur(ps.intervalLeft)}</span>` : ""}${ps.atLimit ? `<span class="warn">${t("limitReached")}</span><span class="small muted">${t("limitNote")}</span>` : ""}`;
     return `<article class="dose"><div class="pair"><button class="stk-btn" data-act="openMed" data-m="${m.id}" aria-label="${esc(L(d, "brand"))}">${sticker(m, "lg")}</button><button class="box-btn" data-act="openMed" data-m="${m.id}" tabindex="-1" aria-hidden="true">${boxSVG(d, m)}</button></div><div><h3>${esc(L(d, "brand"))}</h3><p>${esc(counter)}</p></div><div class="dose-act">${act}</div></article>`;
   }).join("")}</div></section>`;
+  // Voice assistant launcher: a large, obvious entry point for elderly users (feature 9).
+  h += `<section class="card assist-launch">${micSVG(56)}<div class="launch-txt"><h2>${t("askMe")}</h2><p class="muted small">${t("assistHint")}</p></div><button class="btn big" data-act="go-assist">${t("openAssist")}</button></section>`;
   return h;
-}
-function pAssist() {
-  const slot = AGENT_ID ? `<elevenlabs-convai agent-id="${esc(AGENT_ID)}"></elevenlabs-convai>` : `<p class="note">${t("noAgent")}</p>`;
-  return `<div class="card assist"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="var(--soft)"/><circle cx="60" cy="60" r="40" fill="#0E6B63"/><rect x="51" y="34" width="18" height="32" rx="9" fill="#fff"/><path d="M44 58a16 16 0 0 0 32 0M60 74v10" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
-  <h2>${t("askMe")}</h2><p class="muted">${t("assistHint")}</p>${slot}<ul class="ex">${t("ex").map(q => `<li>${esc(q)}</li>`).join("")}</ul><p class="small muted">${t("micNote")}</p></div>`;
 }
 function pReminders(p) {
   const next = dosesToday(p.id).filter(x => !x.log && doseState(x) !== "overdue");
@@ -548,13 +549,74 @@ function reject(mid) {
 }
 
 /* ---------- render + events ---------- */
-let elLoaded = false;
+
+/* ---------- voice assistant: persistent host (feature 9) ----------
+   The <elevenlabs-convai> element lives inside #assist-view, outside #app.
+   render() rebuilds #app on every interaction, which would destroy the element
+   and drop an ongoing conversation; the persistent host guarantees the widget
+   (and its session state) is never recreated. The element is never moved
+   between parents either: moving fires disconnectedCallback, which we cannot
+   guarantee is side-effect free inside the vendor bundle. */
+let elLoaded = false, agentFailed = false;
+
+// Mic icon shared by the launcher card and the assistant screen.
+const micSVG = s => `<svg width="${s}" height="${s}" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="var(--soft)"/><circle cx="60" cy="60" r="40" fill="#0E6B63"/><rect x="51" y="34" width="18" height="32" rx="9" fill="#fff"/><path d="M44 58a16 16 0 0 0 32 0M60 74v10" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`;
+
+// Load the widget bundle once, only when the assistant screen is first opened.
+function ensureAssistScript() {
+  if (elLoaded || !AGENT_ID) return;
+  const s = document.createElement("script");
+  s.src = "https://unpkg.com/@elevenlabs/convai-widget-embed";
+  s.async = true;
+  s.onerror = () => { agentFailed = true; if (route() === "patient" && S.pTab === "assistant") render(); };
+  document.body.appendChild(s);
+  elLoaded = true;
+}
+
+// Update the translatable texts around the widget without ever touching the widget itself.
+function refreshAssistChrome() {
+  const top = document.getElementById("assist-chrome-top"), bottom = document.getElementById("assist-chrome-bottom");
+  if (top) top.innerHTML = `${micSVG(120)}<h2>${t("askMe")}</h2><p class="muted">${t("assistHint")}</p>`;
+  if (bottom) bottom.innerHTML = `<ul class="ex">${t("ex").map(q => `<li>${esc(q)}</li>`).join("")}</ul><p class="small muted">${t("micNote")}</p>`;
+}
+
+// Mount the singleton widget into the slot (create it on first use) or show a fallback note.
+function mountAssist() {
+  const slot = document.getElementById("assist-slot"); if (!slot) return;
+  if (!AGENT_ID) { slot.innerHTML = `<p class="note">${t("noAgent")}</p>`; return; }
+  if (agentFailed) { slot.innerHTML = `<p class="warn">${t("assistNetErr")}</p><div class="row" style="justify-content:center"><button class="btn" data-act="assist-retry">${t("retry")}</button></div>`; return; }
+  if (!slot.querySelector("elevenlabs-convai")) {
+    const w = document.createElement("elevenlabs-convai");
+    w.setAttribute("agent-id", AGENT_ID);
+    slot.appendChild(w);
+  }
+}
+
+// End the call when the user leaves the assistant screen: mic indicator off, minutes saved.
+function endAssistSession() {
+  const w = document.querySelector("#assist-view elevenlabs-convai");
+  if (w && typeof w.endSession === "function") { try { w.endSession(); } catch (e) {} }
+}
+
 function render() {
   document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
   const r = route(); renderTop(r);
   const app = document.getElementById("app"); app.className = "view-" + r;
+  const p = r === "patient" ? byId("patients", S.patientId) : null;
+  // Assistant screen is active only inside the patient view, after caregiver consent.
+  const onAssist = !!p && !!p.caregiver_consent && S.pTab === "assistant";
+  const wasAssist = !document.getElementById("assist-view").hidden;
   app.innerHTML = r === "patient" ? vPatient() : r === "caregiver" ? vCare() : r === "clinic" ? vClinic() : vHome();
-  if (r === "patient" && S.pTab === "assistant" && AGENT_ID && !elLoaded) { const s = document.createElement("script"); s.src = "https://unpkg.com/@elevenlabs/convai-widget-embed"; s.async = true; document.body.appendChild(s); elLoaded = true; }
+  app.classList.toggle("view-assist", onAssist);
+  const av = document.getElementById("assist-view");
+  if (onAssist) {
+    if (!wasAssist) stopAudio(); // entering: silence any playing med audio / TTS so it cannot clash with the agent
+    ensureAssistScript(); refreshAssistChrome(); mountAssist();
+    av.hidden = false;
+  } else {
+    if (wasAssist) endAssistSession();
+    av.hidden = true;
+  }
   const up = document.getElementById("up");
   if (up) up.addEventListener("change", () => { const f = up.files && up.files[0]; if (!f) return; startScan("D06", URL.createObjectURL(f)); });
 }
@@ -583,6 +645,8 @@ document.addEventListener("click", e => {
   else if (a === "reset") openModal(`<h2>${t("reset")}</h2><p>${t("resetQ")}</p><div class="row"><button class="btn danger" data-act="reset-yes">${t("resetYes")}</button><button class="btn ghost" data-act="close">${t("cancel")}</button></div>`);
   else if (a === "reset-yes") { db = freshSeed(); S.scan = null; S.err = {}; save(); closeModal(); toast(t("resetDone")); render(); }
   else if (a === "close") closeModal();
+  else if (a === "go-assist") { S.pTab = "assistant"; render(); }
+  else if (a === "assist-retry") { agentFailed = false; elLoaded = false; render(); }
   else if (a === "take") {
     const m = byId("patient_meds", mid);
     if (m && m.as_needed && m.status === "approved" && (m.max_daily_doses || m.min_interval_minutes)) {

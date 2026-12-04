@@ -80,6 +80,13 @@ th{font-size:13px;color:var(--muted);font-weight:700}
 .assist{text-align:center;display:grid;justify-items:center;gap:14px;padding:30px 18px}
 .assist .ex{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:0;list-style:none;margin:0}
 .assist .ex li{background:var(--soft);color:var(--brand);border-radius:999px;padding:6px 14px;font-size:16px}
+/* voice assistant: persistent host + launcher card (feature 9) */
+#assist-view{max-width:1240px;margin:0 auto;padding:0 max(4vw,14px) 80px;font-size:19px}
+#assist-view[hidden]{display:none}
+main.view-assist{padding-bottom:0}
+.assist-launch{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;text-align:start;padding:18px;margin-top:26px}
+.assist-launch .launch-txt{flex:1 1 240px}
+.assist-launch .btn{margin-inline-start:auto}
 .note{background:var(--md-bg);color:var(--ink);border-radius:12px;padding:12px 16px;font-size:16px;max-width:560px}
 /* modal + toast */
 .modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:rgba(10,20,18,.55)}
