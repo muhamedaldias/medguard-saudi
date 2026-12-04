@@ -383,7 +383,18 @@ const daysLeft = m => { const daily = m.as_needed && m.max_daily_tabs ? m.max_da
 const dateOf = s => { const d = parseD(s.slice(0, 10)); const [h, mi] = (s.slice(11, 16) || "00:00").split(":").map(Number); d.setHours(h || 0, mi || 0, 0, 0); return d; };
 // Format a duration in minutes as "X h Y min" in the active language.
 // Round the total first so 239.5 min becomes "4 h" instead of "3 h 60 min".
-const fmtDur = mt => { mt = Math.round(mt); const h = Math.floor(mt / 60), mm = mt % 60; return (h ? h + " " + t("hours") + (mm ? " " : "") : "") + (mm || !h ? mm + " " + t("minutes") : ""); };
+// Arabic number agreement: 1 singular, 2 dual, 3-10 plural, 11+ singular
+// (ساعة / ساعتين / ساعات / ساعة — دقيقة / دقيقتين / دقائق / دقيقة).
+const fmtDur = mt => {
+  mt = Math.round(mt);
+  const h = Math.floor(mt / 60), mm = mt % 60;
+  const ar = lang === "ar";
+  const unit = (n, f) => n === 1 ? f[0] : n === 2 ? f[1] : n <= 10 ? f[2] : f[3];
+  const hr = n => ar ? unit(n, ["ساعة", "ساعتين", "ساعات", "ساعة"]) : (n === 1 ? "hour" : "hours");
+  const mn = n => ar ? unit(n, ["دقيقة", "دقيقتين", "دقائق", "دقيقة"]) : (n === 1 ? "minute" : "minutes");
+  const hs = h ? h + " " + hr(h) : "", ms = (mm || !h) ? mm + " " + mn(mm) : "";
+  return [hs, ms].filter(Boolean).join(" ");
+};
 function prnState(m) {
   const logs = db.dose_logs.filter(l => l.patient_med_id === m.id && l.status !== "missed" && l.taken_at && l.taken_at.startsWith(today()));
   const doses = logs.length, maxD = m.max_daily_doses || null;
