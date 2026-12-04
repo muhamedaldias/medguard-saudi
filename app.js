@@ -44,7 +44,8 @@ ar: {
   takeIt: "أخذتها", taken: "أُخذت", late: "متأخرة", overdue: "فات موعدها", missedLbl: "فائتة", tookOne: "أخذت حبة", timesToday: "عدد المرات اليوم:",
   logged: "سُجّلت الجرعة بنجاح", tab1: "حبة", tabN: "حبات",
   listen: "استمع", share: "إرسال عبر واتساب", close: "إغلاق", instructions: "التعليمات", duration: "مدة العلاج", precautions: "الاحتياطات", ingredient: "المادة الفعالة", num: "رقم",
-  askMe: "اسألني عن أدويتك", assistHint: "اضغط زر الاتصال وتحدّث. أفهم اللهجة السعودية، وأرد بالإنجليزية إذا كان السؤال بالإنجليزية.",
+  askMe: "اسألني عن أدويتك", assistHint: "اضغط زر الاتصال وتحدّث. أفهم اللهجة السعودية.",
+  assistCall: "ابدأ الاتصال الصوتي", backToday: "رجوع إلى أدويتي اليوم",
   noAgent: "يظهر المساعد الصوتي هنا بعد إضافة agent-id في أعلى الكود (const AGENT_ID).", micNote: "يعمل الميكروفون على الرابط المنشور عبر متصفح Edge أو Chrome.",
   ex: ["كم حبة آخذ من أسبوسيد؟", "متى أوقات الأدوية؟", "ايش أدويتي الظهر؟"], 
   nextDoses: "الجرعات القادمة", appts: "المواعيد الطبية", remind3: "تذكير قبل الموعد بثلاثة أيام", remindNight: "تذكير ليلة الموعد", refill: "أدوية قاربت على النفاد",
@@ -104,7 +105,8 @@ en: {
   takeIt: "I took it", taken: "Taken", late: "Late", overdue: "Missed time", missedLbl: "Missed", tookOne: "I took one", timesToday: "Today:",
   logged: "Dose recorded. Well done!", tab1: "tablet", tabN: "tablets",
   listen: "Listen", share: "Send on WhatsApp", close: "Close", instructions: "Instructions", duration: "Duration", precautions: "Precautions", ingredient: "Active ingredient", num: "No.",
-  askMe: "Ask me about your medicines", assistHint: "Press the call button and speak, in Arabic or English.",
+  askMe: "Ask me about your medicines", assistHint: "Press the call button and speak.",
+  assistCall: "Start voice call", backToday: "Back to Today's medicines",
   noAgent: "The voice assistant appears here once the agent-id is pasted at the top of the code (const AGENT_ID).", micNote: "The microphone works on the published link (Netlify) in Edge or Chrome.",
   ex: ["What do I take at noon?", "What is the red pill?", "When is my next appointment?", "وش أدويتي الليلة؟"],
   nextDoses: "Next doses", appts: "Appointments", remind3: "Reminder 3 days before", remindNight: "Reminder the night before", refill: "Running low",
@@ -503,10 +505,13 @@ function vPatient() {
   const head = `<div class="pv-head"><div><h1>${t("hello")} ${esc(L(p, "name").split(" ")[0])}</h1><p class="muted">${dateLabel(today())}</p></div></div>`;
   if (!p.caregiver_consent) return head + `<div class="card assist"><h2>${t("consentQ")}</h2><p class="muted">${esc(userName(p.caregiver_id))}</p><button class="btn big" data-act="consent">${t("consentYes")}</button></div>`;
   // The assistant screen itself lives in the persistent #assist-view host;
-  // #app only renders the header and tab bar for this tab.
+  // #app only renders the header and tab bar for this tab. There is no
+  // dedicated "assistant" tab any more (feature 9 phase 3): the large call
+  // button inside "Today's medicines" is the single entry point, so elderly
+  // users meet the assistant where their medicines already live.
   const body = S.pTab === "assistant" ? "" : S.pTab === "reminders" ? pReminders(p) : pToday(p);
   const sel = db.patients.map(x => `<option value="${x.id}" ${x.id === S.patientId ? "selected" : ""}>${esc(L(x, "name"))}</option>`).join("");
-  return head + remBanner(p) + tabBar("pTab", [["today", t("todayT")], ["assistant", t("assistant")], ["reminders", t("reminders")]]) + body;
+  return head + remBanner(p) + tabBar("pTab", [["today", t("todayT")], ["reminders", t("reminders")]]) + body;
 }
 function doseCard(x) {
   const d = drugOf(x.m), st = doseState(x), done = st === "taken" || st === "late";
@@ -540,8 +545,9 @@ function pToday(p) {
       return `<article class="dose"><div class="pair"><button class="stk-btn" data-act="openMed" data-m="${m.id}" aria-label="${esc(L(d, "brand"))}">${sticker(m, "lg")}</button><button class="box-btn" data-act="openMed" data-m="${m.id}" tabindex="-1" aria-hidden="true">${boxSVG(d, m)}</button></div><div><h3>${esc(L(d, "brand"))}</h3><p>${esc(counter)}</p><p class="use">${esc(useTxt(d))}</p></div><div class="dose-act">${act}</div></article>`;
     }).join("")}</div></section>`;
   }
-  // Voice assistant launcher: a large, obvious entry point for elderly users (feature 9).
-  h += `<section class="card assist-launch">${micSVG(56)}<div class="launch-txt"><h2>${t("askMe")}</h2><p class="muted small">${t("assistHint")}</p></div><button class="btn big" data-act="go-assist">${t("openAssist")}</button></section>`;
+  // Voice assistant launcher: a large, obvious call button for elderly users
+  // (feature 9). This is the ONLY entry point — no separate tab.
+  h += `<section class="card assist-launch">${micSVG(56)}<div class="launch-txt"><h2>${t("askMe")}</h2><p class="muted small">${t("assistHint")}</p></div><button class="btn big" data-act="go-assist">${t("assistCall")}</button></section>`;
   return h;
 }
 // NOTE: the old inline pAssist() (which embedded <elevenlabs-convai> in re-rendered
@@ -820,9 +826,15 @@ function reject(mid) {
    The <elevenlabs-convai> element lives inside #assist-view, outside #app.
    render() rebuilds #app on every interaction, which would destroy the element
    and drop an ongoing conversation; the persistent host guarantees the widget
-   (and its session state) is never recreated. The element is never moved
-   between parents either: moving fires disconnectedCallback, which we cannot
-   guarantee is side-effect free inside the vendor bundle. */
+   (and its session state) is never recreated by a re-render, a language
+   toggle, or a BroadcastChannel update. The element is never moved between
+   parents either: moving fires disconnectedCallback, which we cannot
+   guarantee is side-effect free inside the vendor bundle.
+   The ONE intentional removal happens on leaving the assistant screen
+   (endAssistSession below): the current public bundle (v0.30.0, verified in
+   source) exposes no endSession() on the element — the Preact wrapper only
+   ends the conversation in its own unmount cleanup — so removing the element
+   IS the vendor-supported way to hang up. */
 let elLoaded = false, agentFailed = false;
 
 // Mic icon shared by the launcher card and the assistant screen.
@@ -843,9 +855,11 @@ function ensureAssistScript() {
 }
 
 // Update the translatable texts around the widget without ever touching the widget itself.
+// The back button lives here too (feature 9 phase 3): leaving ends the call
+// automatically through render()'s wasAssist logic.
 function refreshAssistChrome() {
   const top = document.getElementById("assist-chrome-top"), bottom = document.getElementById("assist-chrome-bottom");
-  if (top) top.innerHTML = `${micSVG(120)}<h2>${t("askMe")}</h2><p class="muted">${t("assistHint")}</p>`;
+  if (top) top.innerHTML = `<button class="btn ghost assist-back" data-act="assist-back">↩ ${t("backToday")}</button>${micSVG(120)}<h2>${t("askMe")}</h2><p class="muted">${t("assistHint")}</p>`;
   if (bottom) bottom.innerHTML = `
   <div class="assist-actions">
     <button class="btn" data-act="book-appt">📅 ${t("bookApptBtn")}</button>
@@ -900,10 +914,18 @@ function syncAssistContext(w) {
   el.setAttribute("language", lang === "ar" ? "ar" : "en");
 }
 
-// End the call when the user leaves the assistant screen: mic indicator off, minutes saved.
+// Hang up when the user leaves the assistant screen: mic indicator off, minutes
+// saved. The public bundle exposes no endSession() on the element (verified in
+// the v0.30.0 source: endSession belongs to the internal conversation class,
+// and the Preact wrapper ends the session in its unmount cleanup) — so the
+// vendor-supported way to hang up is to remove the element, which fires the
+// wrapper's disconnectedCallback cleanup. mountAssist() creates a fresh
+// element on the next entry. This removal only ever runs when the assistant
+// screen is being left — re-renders while it is open never touch the element.
 function endAssistSession() {
-  const w = document.querySelector("#assist-view elevenlabs-convai");
-  if (w && typeof w.endSession === "function") { try { w.endSession(); } catch (e) {} }
+  const slot = document.getElementById("assist-slot");
+  const w = slot && slot.querySelector("elevenlabs-convai");
+  if (w) { try { w.remove(); } catch (e) {} }
 }
 
 function render() {
@@ -966,6 +988,9 @@ document.addEventListener("click", e => {
   else if (a === "reset-yes") { db = freshSeed(); S.scan = null; S.err = {}; save(); closeModal(); toast(t("resetDone")); render(); }
   else if (a === "close") closeModal();
   else if (a === "go-assist") { S.pTab = "assistant"; render(); }
+  // Feature 9 phase 3: leave the assistant screen; render() ends the session
+  // automatically because the persistent host becomes hidden.
+  else if (a === "assist-back") { S.pTab = "today"; render(); }
   else if (a === "assist-retry") { agentFailed = false; elLoaded = false; render(); }
   // Voice-agent quick actions (Rawan's feature), living in the persistent chrome.
   else if (a === "book-appt") window.bookApptByVoice();

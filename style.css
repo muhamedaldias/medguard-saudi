@@ -84,9 +84,12 @@ th{font-size:13px;color:var(--muted);font-weight:700}
 #assist-view{max-width:1240px;margin:0 auto;padding:0 max(4vw,14px) 80px;font-size:19px}
 #assist-view[hidden]{display:none}
 main.view-assist{padding-bottom:0}
-.assist-launch{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;text-align:start;padding:18px;margin-top:26px}
+.assist-launch{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;text-align:start;padding:18px;margin-top:26px;border:2px solid var(--brand)}
 .assist-launch .launch-txt{flex:1 1 240px}
-.assist-launch .btn{margin-inline-start:auto}
+.assist-launch .btn{margin-inline-start:auto;min-width:230px}
+.assist-launch .mic-svg,.assist-launch svg{flex:none}
+@media(max-width:600px){.assist-launch .btn{width:100%;margin-inline-start:0}}
+.assist-back{align-self:start}
 .note{background:var(--md-bg);color:var(--ink);border-radius:12px;padding:12px 16px;font-size:16px;max-width:560px}
 /* modal + toast */
 .modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:rgba(10,20,18,.55)}
