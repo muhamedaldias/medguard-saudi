@@ -381,7 +381,9 @@ const alertsOf = pid => db.alerts.filter(a => a.patient_id === pid).sort((a, b) 
 const medsOf = pid => db.patient_meds.filter(m => m.patient_id === pid);
 const daysLeft = m => { const daily = m.as_needed && m.max_daily_tabs ? m.max_daily_tabs : (m.times || []).length * (m.dose_tabs || 1); return daily ? Math.floor((m.qty_remaining_est || 0) / daily) : null; };
 const dateOf = s => { const d = parseD(s.slice(0, 10)); const [h, mi] = (s.slice(11, 16) || "00:00").split(":").map(Number); d.setHours(h || 0, mi || 0, 0, 0); return d; };
-const fmtDur = mt => { const h = Math.floor(mt / 60), mm = Math.round(mt % 60); return (h ? h + " " + t("hours") + (mm ? " " : "") : "") + (mm || !h ? mm + " " + t("minutes") : ""); };
+// Format a duration in minutes as "X h Y min" in the active language.
+// Round the total first so 239.5 min becomes "4 h" instead of "3 h 60 min".
+const fmtDur = mt => { mt = Math.round(mt); const h = Math.floor(mt / 60), mm = mt % 60; return (h ? h + " " + t("hours") + (mm ? " " : "") : "") + (mm || !h ? mm + " " + t("minutes") : ""); };
 function prnState(m) {
   const logs = db.dose_logs.filter(l => l.patient_med_id === m.id && l.status !== "missed" && l.taken_at && l.taken_at.startsWith(today()));
   const doses = logs.length, maxD = m.max_daily_doses || null;
