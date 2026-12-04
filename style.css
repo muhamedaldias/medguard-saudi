@@ -144,3 +144,19 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .remind-banner{margin:14px 0;background:var(--md-bg);border-inline-start:6px solid var(--med);border-radius:14px;padding:14px 18px;font-size:19px;display:grid;gap:4px}
 .remind-banner.hour{background:var(--hi-bg);border-color:var(--high)}
 .remind-banner b{font-size:22px}
+
+/* RAWAN-7 أزرار إجراءات المساعد الصوتي (حجز موعد + طلب الصيدلي) */
+.assist-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+/* رفع إشعار Toast قليلًا على الجوال حتى لا يغطيه زر الوكيل الصوتي */
+@media (max-width: 600px) {
+  #toast {
+    bottom: 84px;
+  }
+}

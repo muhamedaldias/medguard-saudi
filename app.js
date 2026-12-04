@@ -46,7 +46,7 @@ ar: {
   listen: "استمع", share: "إرسال عبر واتساب", close: "إغلاق", instructions: "التعليمات", duration: "مدة العلاج", precautions: "الاحتياطات", ingredient: "المادة الفعالة", num: "رقم",
   askMe: "اسألني عن أدويتك", assistHint: "اضغط زر الاتصال وتحدّث. أفهم اللهجة السعودية، وأرد بالإنجليزية إذا كان السؤال بالإنجليزية.",
   noAgent: "يظهر المساعد الصوتي هنا بعد إضافة agent-id في أعلى الكود (const AGENT_ID).", micNote: "يعمل الميكروفون على الرابط المنشور عبر متصفح Edge أو Chrome.",
-  ex: ["وش أدويتي الظهر؟", "وش الحبة الحمراء؟", "متى موعدي الجاي؟", "What do I take at night?"],
+  ex: ["احجز لي موعد في العيادة", "اطلب من الصيدلي يجهز دوائي", "وش أدويتي الظهر؟"],
   nextDoses: "الجرعات القادمة", appts: "المواعيد الطبية", remind3: "تذكير قبل الموعد بثلاثة أيام", remindNight: "تذكير ليلة الموعد", refill: "أدوية قاربت على النفاد",
   daysLeft: "يكفي تقريبًا", days: "أيام", noRefill: "جميع الأدوية تكفي أكثر من أسبوع", allDone: "اكتملت جرعات اليوم",
   shareTitle: "إرسال التعليمات عبر واتساب", sendTo: "إلى", voiceNote: "رسالة صوتية: تعليمات", sendBtn: "إرسال", sent: "تم الإرسال", simNote: "محاكاة: سيُربط مع واتساب في النسخة الفعلية.",
@@ -67,7 +67,7 @@ ar: {
   noLogs: "لا توجد سجلات", day: "اليوم", time: "الوقت", med: "الدواء", stat: "الحالة", by: "سُجّلت بواسطة",
   patients: "المرضى", reviewReq: "طلب مراجعة", profile: "الملف الموحد", alertsT: "التنبيهات", checklist: "الفحص السريع", approve: "الاعتماد",
   ackBtn: "تمت المراجعة", acked: "تمت مراجعته", sev_high: "عالية", sev_medium: "متوسطة", sev_low: "منخفضة",
-  type_duplicate_ingredient: "تكرار مادة فعالة", type_interaction: "تعارض دوائي", type_early_depletion: "نفاد مبكر", type_renal_elderly: "الكلى وكبار السن", type_missed_dose: "جرعات فائتة",
+  type_duplicate_ingredient: "تكرار مادة فعالة", type_interaction: "تعارض دوائي", type_early_depletion: "نفاد مبكر", type_renal_elderly: "الكلى وكبار السن", type_missed_dose: "جرعات فائتة", type_refill_request: "طلب تحضير دواء",
   dup: "مكرر", colSticker: "الملصق", colBrand: "الاسم التجاري", colIng: "المادة الفعالة", colStrength: "التركيز", colDose: "الجرعة والوقت", colSource: "النوع", colBy: "أضافه", colStatus: "الحالة",
   ck_dose: "الجرعات مناسبة", ck_duration: "مدة العلاج واضحة", ck_kidney: "وظائف الكلى والكبد", ck_elderly: "ملاءمة الأدوية لكبار السن", notes: "ملاحظات",
   saveCheck: "حفظ المراجعة", checkSaved: "حُفظت المراجعة", times: "أوقات الجرعة", asNeeded: "عند الحاجة", color: "اللون", number: "الرقم", symbol: "الرمز",
@@ -81,7 +81,12 @@ ar: {
   remMsg1d: "تذكير: عندك موعد غدًا", remMsg1h: "تذكير: موعدك بعد ساعتين",
   apptUpcoming: "قادم", apptWent: "راح للموعد", apptMissed: "ما راح للموعد", apptAsk: "هل راح للموعد؟",
   btnWent: "نعم، راح", btnMissed: "لا، ما راح", apptRemindNow: "ذكّره الحين", apptReminded: "أُرسل تذكير للمريض",
-  careApptSoon: "عنده موعد قريب", careApptPast: "فات موعده، تأكد إذا راح"
+  careApptSoon: "عنده موعد قريب",careApptPast: "فات موعده، تأكد إذا راح",
+  bookApptBtn: "إضافة موعد جديد",
+  callPharmBtn: "طلب تحضير الدواء من الصيدلي",
+  apptBookedMsg: "تم تسجيل الموعد وإضافته لجدولك",
+  pharmCalledMsg: "تم إرسال طلب تحضير الدواء للصيدلي",
+  type_new_appointment: "موعد جديد مضاف"
 },
 en: {
   tagline: "One medication record for patient, caregiver and pharmacist, with a voice assistant that speaks Saudi Arabic.",
@@ -117,7 +122,7 @@ en: {
   noLogs: "No records", day: "Day", time: "Time", med: "Medicine", stat: "Status", by: "Recorded by",
   patients: "Patients", reviewReq: "Review request", profile: "Unified record", alertsT: "Alerts", checklist: "Quick check", approve: "Approval",
   ackBtn: "Mark reviewed", acked: "Reviewed", sev_high: "High", sev_medium: "Medium", sev_low: "Low",
-  type_duplicate_ingredient: "Duplicate ingredient", type_interaction: "Interaction", type_early_depletion: "Early depletion", type_renal_elderly: "Kidney & elderly", type_missed_dose: "Missed doses",
+  type_duplicate_ingredient: "Duplicate ingredient", type_interaction: "Interaction", type_early_depletion: "Early depletion", type_renal_elderly: "Kidney & elderly", type_missed_dose: "Missed doses", type_refill_request: "Medicine preparation request", 
   dup: "Duplicate", colSticker: "Sticker", colBrand: "Brand", colIng: "Ingredient", colStrength: "Strength", colDose: "Dose & time", colSource: "Type", colBy: "Added by", colStatus: "Status",
   ck_dose: "Doses are appropriate", ck_duration: "Treatment duration is clear", ck_kidney: "Kidney and liver function", ck_elderly: "Suitable for older adults", notes: "Notes",
   saveCheck: "Save review", checkSaved: "Review saved", times: "Dose times", asNeeded: "As needed", color: "Colour", number: "Number", symbol: "Symbol",
@@ -131,8 +136,13 @@ en: {
   remMsg1d: "Reminder: you have an appointment tomorrow", remMsg1h: "Reminder: your appointment is in 2 hours",
   apptUpcoming: "Upcoming", apptWent: "Attended", apptMissed: "Missed", apptAsk: "Did they attend?",
   btnWent: "Yes, attended", btnMissed: "No, missed", apptRemindNow: "Remind now", apptReminded: "Reminder sent to the patient",
-  careApptSoon: "Has an appointment soon", careApptPast: "Time has passed, check if they went"
-}};
+  careApptSoon: "Has an appointment soon", careApptPast: "Time has passed, check if they went",
+  bookApptBtn: "Add new appointment",
+  callPharmBtn: "Call pharmacist to prepare medicine",
+  apptBookedMsg: "Appointment booked and added to your schedule",
+  pharmCalledMsg: "Medicine preparation request sent to pharmacist",
+  type_new_appointment: "New appointment added"
+}}; 
 const t = k => T[lang][k] ?? T.ar[k] ?? k;
 const L = (o, f) => o ? (o[f + "_" + lang] ?? o[f + "_ar"] ?? o[f + "_en"] ?? "") : "";
 const byId = (a, id) => db[a].find(x => x.id === id);
@@ -248,6 +258,93 @@ function careApptBanner(p) {
   const past = apptDT(a) < new Date();
   return `<div class="remind-banner ${past ? "hour" : ""}" role="alert"><b>🔔 ${t(past ? "careApptPast" : "careApptSoon")}</b><p>${esc(L(a, "type"))} · ${dateLabel(a.date)} · ${timeLabel(a.date.slice(11, 16))}</p>${placeLine(a)}</div>`;
 }
+window.bookApptByVoice = function (pid = S.patientId, typeAr, placeAr, dateISO) {
+  const targetPid = pid || S.patientId || "PT1";
+  const apptTypeAr = typeAr || "موعد متابعة (جديد عبر المساعد الصوتي)";
+  const apptTypeEn = "Follow-up Appointment (New via Voice)";
+  const apptPlaceAr = placeAr || "عيادة الصفا - جدة";
+  const apptPlaceEn = "Al-Safa Clinic - Jeddah";
+  const apptDate = dateISO || addDays(today(), 2) + "T10:00:00";
+
+  db.appointments.push({
+    id: uid("AP"),
+    patient_id: targetPid,
+    type_ar: apptTypeAr,
+    type_en: apptTypeEn,
+    place_ar: apptPlaceAr,
+    place_en: apptPlaceEn,
+    date: apptDate,
+    attended: null
+  });
+
+  addAlert({
+    patient_id: targetPid,
+    type: "new_appointment",
+    severity: "low",
+    med_ids: [],
+    message_ar: `تم حجز موعد جديد: ${apptTypeAr} في (${apptPlaceAr}) بتاريخ ${dateLabel(apptDate)} · ${timeLabel(apptDate.slice(11, 16))}`,
+    message_en: `New appointment booked: ${apptTypeEn} at (${apptPlaceEn}) on ${dateLabel(apptDate)} · ${timeLabel(apptDate.slice(11, 16))}`
+  });
+
+  S.cTab = "home";
+  save();
+  toast(t("apptBookedMsg"));
+  if (typeof render === "function") render();
+};
+
+window.callPharmacistToPrepare = function (pid = S.patientId, medId) {
+  const targetPid = pid || S.patientId || "PT1";
+  const m = medId ? byId("patient_meds", medId) : null;
+  const d = m ? drugOf(m) : null;
+  const medNameAr = d ? d.brand_ar : "الأدوية المعتمدة";
+  const medNameEn = d ? d.brand_en : "approved medicines";
+  addAlert({
+    patient_id: targetPid,
+    type: "refill_request",
+    severity: "low",
+    med_ids: m ? [m.id] : [],
+    message_ar: `طلب تحضير دواء (${medNameAr}) عبر المساعد الصوتي للمريض/المرافق`,
+    message_en: `Preparation request for (${medNameEn}) via voice assistant`
+  });
+  S.kTab = "alerts";
+  save();
+  toast(t("pharmCalledMsg"));
+  if (typeof render === "function") render();
+};
+window.bookApptByVoice = function (pid = S.patientId, typeAr, placeAr, dateISO) {
+  db.appointments.push({
+    id: uid("AP"),
+    patient_id: pid,
+    type_ar: typeAr || "موعد متابعة",
+    type_en: "Follow-up Appointment",
+    place_ar: placeAr || "عيادة الصفا - جدة",
+    place_en: "Al-Safa Clinic - Jeddah",
+    date: dateISO || addDays(today(), 2) + "T10:00:00",
+    attended: null
+  });
+  save();
+  toast(t("apptBookedMsg"));
+  render();
+};
+
+window.callPharmacistToPrepare = function (pid = S.patientId, medId) {
+  const m = medId ? byId("patient_meds", medId) : null;
+  const d = m ? drugOf(m) : null;
+  const medNameAr = d ? d.brand_ar : "الأدوية المعتمدة";
+  const medNameEn = d ? d.brand_en : "approved medicines";
+  addAlert({
+    patient_id: pid,
+    type: "refill_request",
+    severity: "low",
+    med_ids: m ? [m.id] : [],
+    message_ar: `طلب تحضير دواء (${medNameAr}) عبر المساعد الصوتي للمريض/المرافق`,
+    message_en: `Preparation request for (${medNameEn}) via voice assistant`
+  });
+  save();
+  toast(t("pharmCalledMsg"));
+  render();
+};
+
 
 /* ---------- data actions ---------- */
 function dosesToday(pid) {
@@ -353,20 +450,37 @@ function doseCard(x) {
 }
 function pToday(p) {
   const ds = dosesToday(p.id);
-  const slots = [["morning", x => mins(x.tm) < 720], ["noon", x => mins(x.tm) >= 720 && mins(x.tm) < 1020], ["evening", x => mins(x.tm) >= 1020]];
+  const slotIcons = { morning: "☀️", noon: "🌤️", evening: "🌙" };
+  const slots = [
+    ["morning", x => mins(x.tm) < 720],
+    ["noon", x => mins(x.tm) >= 720 && mins(x.tm) < 1020],
+    ["evening", x => mins(x.tm) >= 1020]
+  ];
   let h = `<p class="hint">${t("tapHint")}</p>`;
-  slots.forEach(([k, f]) => { const it = ds.filter(f); if (it.length) h += `<section class="slot"><h2>${t(k)}</h2><div class="list">${it.map(doseCard).join("")}</div></section>`; });
+  slots.forEach(([k, f]) => {
+    const it = ds.filter(f);
+    if (it.length) {
+      h += `<section class="slot"><h2>${slotIcons[k] || ""} ${t(k)}</h2><div class="list">${it.map(doseCard).join("")}</div></section>`;
+    }
+  });
   const prn = medsOf(p.id).filter(m => m.status === "approved" && m.as_needed);
-  if (prn.length) h += `<section class="slot"><h2>${t("prn")}</h2><div class="list">${prn.map(m => {
-    const d = drugOf(m), n = db.dose_logs.filter(l => l.patient_med_id === m.id && l.taken_at && l.taken_at.startsWith(today())).length;
-    return `<article class="dose"><div class="pair"><button class="stk-btn" data-act="openMed" data-m="${m.id}" aria-label="${esc(L(d, "brand"))}">${sticker(m, "lg")}</button><button class="box-btn" data-act="openMed" data-m="${m.id}" tabindex="-1" aria-hidden="true">${boxSVG(d, m)}</button></div><div><h3>${esc(L(d, "brand"))}</h3><p>${t("timesToday")} ${n}</p><p class="use">${esc(useTxt(d))}</p></div><div class="dose-act"><button class="btn big ghost" data-act="take" data-m="${m.id}" data-s="">${t("tookOne")}</button></div></article>`;
-  }).join("")}</div></section>`;
+  if (prn.length) {
+    h += `<section class="slot"><h2>🩺 ${t("prn")}</h2><div class="list">${prn.map(m => {
+      const d = drugOf(m), n = db.dose_logs.filter(l => l.patient_med_id === m.id && l.taken_at && l.taken_at.startsWith(today())).length;
+      return `<article class="dose"><div class="pair"><button class="stk-btn" data-act="openMed" data-m="${m.id}" aria-label="${esc(L(d, "brand"))}">${sticker(m, "lg")}</button><button class="box-btn" data-act="openMed" data-m="${m.id}" tabindex="-1" aria-hidden="true">${boxSVG(d, m)}</button></div><div><h3>${esc(L(d, "brand"))}</h3><p>${t("timesToday")} ${n}</p><p class="use">${esc(useTxt(d))}</p></div><div class="dose-act"><button class="btn big ghost" data-act="take" data-m="${m.id}" data-s="">${t("tookOne")}</button></div></article>`;
+    }).join("")}</div></section>`;
+  }
   return h;
 }
 function pAssist() {
-  const slot = AGENT_ID ? `<elevenlabs-convai agent-id="${esc(AGENT_ID)}"></elevenlabs-convai>` : `<p class="note">${t("noAgent")}</p>`;
+  const slot = typeof AGENT_ID !== "undefined" && AGENT_ID ? `<elevenlabs-convai agent-id="${esc(AGENT_ID)}"></elevenlabs-convai>` : `<p class="note">${t("noAgent")}</p>`;
   return `<div class="card assist"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="var(--soft)"/><circle cx="60" cy="60" r="40" fill="#0E6B63"/><rect x="51" y="34" width="18" height="32" rx="9" fill="#fff"/><path d="M44 58a16 16 0 0 0 32 0M60 74v10" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
-  <h2>${t("askMe")}</h2><p class="muted">${t("assistHint")}</p>${slot}<ul class="ex">${t("ex").map(q => `<li>${esc(q)}</li>`).join("")}</ul><p class="small muted">${t("micNote")}</p></div>`;
+  <h2>${t("askMe")}</h2><p class="muted">${t("assistHint")}</p>${slot}
+  <div class="assist-actions">
+    <button class="btn" onclick="window.bookApptByVoice()">📅 ${t("bookApptBtn")}</button>
+    <button class="btn ghost" onclick="window.callPharmacistToPrepare()">💊 ${t("callPharmBtn")}</button>
+  </div>
+  <ul class="ex">${t("ex").map(q => `<li>${esc(q)}</li>`).join("")}</ul><p class="small muted">${t("micNote")}</p></div>`;
 }
 function pReminders(p) {
   const next = dosesToday(p.id).filter(x => !x.log && doseState(x) !== "overdue");
