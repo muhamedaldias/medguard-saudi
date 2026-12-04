@@ -799,8 +799,40 @@ function mountAssist() {
   if (!slot.querySelector("elevenlabs-convai")) {
     const w = document.createElement("elevenlabs-convai");
     w.setAttribute("agent-id", AGENT_ID);
+    syncAssistContext(w); // patient context + language are set before first connect
     slot.appendChild(w);
   }
+}
+
+// Patient context for the agent (feature 9 phase 2): the widget's
+// dynamic-variables attribute feeds {{variables}} in the agent's system
+// prompt, and the language attribute aligns the conversation language with
+// the UI language. Values follow the current UI language; names are also
+// provided explicitly in both languages so any prompt variant can use them.
+function assistVars() {
+  const p = byId("patients", S.patientId);
+  const meds = medsOf(p.id).filter(m => m.status === "approved").map(m => {
+    const d = drugOf(m);
+    const tm = (m.times || []).map(x => timeLabel(x)).join(", ");
+    const prn = m.as_needed ? (lang === "ar" ? "عند الحاجة فقط" : "as needed only") : "";
+    const base = lang === "ar" ? `${d.brand_ar} ${d.strength}` : `${d.brand_en} ${d.strength}`;
+    return [base, tm, prn].filter(Boolean).join(" · ");
+  });
+  return {
+    lang,
+    patient_name: L(p, "name"),
+    patient_name_ar: p.name_ar, patient_name_en: p.name_en,
+    patient_age: p.age,
+    meds_summary: meds.join(" ; "),
+  };
+}
+// Push the current context onto the widget. Only attributes change — the
+// element itself is never replaced or moved (feature 9 invariant).
+function syncAssistContext(w) {
+  const el = w || document.querySelector("#assist-view elevenlabs-convai");
+  if (!el) return;
+  el.setAttribute("dynamic-variables", JSON.stringify(assistVars()));
+  el.setAttribute("language", lang === "ar" ? "ar" : "en");
 }
 
 // End the call when the user leaves the assistant screen: mic indicator off, minutes saved.
@@ -822,7 +854,7 @@ function render() {
   const av = document.getElementById("assist-view");
   if (onAssist) {
     if (!wasAssist) stopAudio(); // entering: silence any playing med audio / TTS so it cannot clash with the agent
-    ensureAssistScript(); refreshAssistChrome(); mountAssist();
+    ensureAssistScript(); refreshAssistChrome(); mountAssist(); syncAssistContext();
     av.hidden = false;
   } else {
     if (wasAssist) endAssistSession();
