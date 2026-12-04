@@ -563,7 +563,12 @@ const nafathShield = (s = 44) => `<svg width="${s}" height="${s}" viewBox="0 0 3
 // Flow state lives in S.naf; the modal is rebuilt per step (id → wait → ok/rejected/expired).
 // The countdown updates a single span so re-renders never steal focus, and the timer is
 // always cleared by closeModal() → nfAbort().
-function nfAbort() { if (S.naf) { clearInterval(S.naf.timer); S.naf = null; } }
+function nfAbort() {
+  if (!S.naf) return;
+  if (S.naf.step === "wait") nfRequestRecord(S.naf.reqId, { status: "cancelled", closed_at: nowISO() }); // abandoned attempt: still audited to a terminal state
+  clearInterval(S.naf.timer);
+  S.naf = null;
+}
 
 // Transition a pending verification request; double actions (stale double-click,
 // second tab) can only close it once — later calls are no-ops.
@@ -595,7 +600,7 @@ function renderNafathModal() {
     openModal(`<h2>${t("nafathLogin")}</h2>
     <p class="nf-wait-msg">${t("nafathOpenApp")}</p>
     <div class="nf-code" dir="ltr">${n.code}</div>
-    <p class="nf-wait" aria-live="polite">⏳ ${t("nafathWaiting")} <span class="nf-count">${t("nafathExpiresIn")} <b id="nf-count" dir="ltr">${mmss(left)}</b></span></p>
+    <p class="nf-wait">⏳ ${t("nafathWaiting")} <span class="nf-count">${t("nafathExpiresIn")} <b id="nf-count" dir="ltr">${mmss(left)}</b></span></p>
     ${stepOf(2)}
     <div class="nf-phone" role="group" aria-label="${esc(t("nafathSimPhone"))}">
       <div class="nf-phone-top"><span class="nf-dot"></span><span class="nf-dot"></span><b>نفاذ Nafath</b></div>
@@ -610,6 +615,9 @@ function renderNafathModal() {
         </div>
       </div>
     </div>`);
+    // Focus the verification code, NOT the approve button (openModal focuses the
+    // first button): a stray Enter must never authorize the request.
+    const cdEl = modal.querySelector(".nf-code"); if (cdEl) { cdEl.setAttribute("tabindex", "-1"); cdEl.focus(); }
     return;
   }
   if (n.step === "ok") {
@@ -690,31 +698,37 @@ function doctorHome(s) {
 
 // Read-only medication record for a consented patient. The consent is re-checked
 // on every render so a revoke from another tab closes the view immediately.
-function doctorFile(p, s) {
+function doctorFile(p) {
   const c = consentFor(p.id);
-  if (!c) { S.docView = null; return doctorHome(s); }
+  if (!c) { S.docView = null; return doctorHome(doctorSession()); }
   const ms = medsOf(p.id).filter(m => m.status !== "rejected");
   const from = addDays(today(), -6);
   const schedIds = ms.filter(m => m.status === "approved" && !m.as_needed).map(m => m.id);
   const schedLogs = db.dose_logs.filter(l => schedIds.includes(l.patient_med_id) && l.taken_at && l.taken_at >= from && l.status !== "missed");
+  // Expected counts only slots that already came due: full past days entirely,
+  // today only up to now (mirrors the patient view's "due" logic) so early in
+  // the day the 7-day figure is not systematically dragged down.
   let expected = 0;
   ms.filter(m => m.status === "approved" && !m.as_needed).forEach(m => {
     const start = (m.start_date || "") > from ? m.start_date : from;
-    expected += Math.max(0, diffDays(start, today()) + 1) * (m.times || []).length;
+    const full = Math.max(0, diffDays(start, today()));
+    const todaySlots = (m.times || []).filter(x => mins(x) <= mins(nowHM())).length;
+    expected += full * (m.times || []).length + todaySlots;
   });
   const pct = expected ? Math.min(100, Math.round(schedLogs.length * 100 / expected)) : null;
   const missed7 = (db.missed_alerts || []).filter(a => a.patient_id === p.id && a.scheduled_at >= from).length;
   const openAlerts = alertsOf(p.id).filter(a => a.status === "new").length;
   const rows = ms.map(m => { const d = drugOf(m); return `<tr><td>${sticker(m, "sm")}</td><td><b>${esc(L(d, "brand"))}</b></td><td>${esc(ingName(d.active_ingredient))}</td><td><bdi dir="ltr">${esc(d.strength)}</bdi></td><td>${m.status === "approved" ? `${tabsTxt(m.dose_tabs)}${SEP()}${schedTxt(m)}` : "—"}</td><td>${statusChip(m.status)}</td></tr>`; }).join("");
-  const audit = (c.audit || []).slice(-6).reverse().map(x => `<li><span class="chip gray">${t("audit_" + x.action)}</span> <span class="small muted">${dateLabel(x.at)} · ${timeLabel(x.at.slice(11, 16))}</span></li>`).join("");
-  return `<button class="btn ghost" data-act="doc-back" style="margin-bottom:14px">← ${t("docBack")}</button>
+  const missedList = (db.missed_alerts || []).filter(a => a.patient_id === p.id && a.scheduled_at >= from).slice(-3).map(a => { const m = byId("patient_meds", a.patient_med_id); return m ? `<li><span class="chip medium">${timeLabel(a.scheduled_at.slice(11, 16))}</span> <span class="small">${esc(L(drugOf(m), "brand"))} · ${dateLabel(a.scheduled_at)}</span></li>` : ""; }).join("");
+  const audit = (c.audit || []).slice(-6).reverse().map(x => `<li><span class="chip gray">${esc(t("audit_" + x.action))}</span> <span class="small muted">${dateLabel(x.at)} · ${timeLabel(x.at.slice(11, 16))}</span></li>`).join("");
+  return `<button class="btn ghost" data-act="doc-back" style="margin-bottom:14px">${t("docBack")}</button>
   <section class="card"><div class="row"><div><h2>${esc(L(p, "name"))}</h2><p class="muted small">${t("nafathLinked")} · ${t("idLast4")} <bdi dir="ltr">${esc(String(p.national_id || "").slice(-4))}</bdi></p></div><span class="sp chip doc-ro">🔒 ${t("docReadOnly")}</span></div>
   <div class="facts" style="margin-top:10px"><span><b>${p.age}</b> ${t("years")} · ${t(p.gender)}</span><span>${t("egfr")}: <b>eGFR ${p.egfr}</b></span><span>${t("allergies")}: <b>${esc((L(p, "allergies") || []).join("، "))}</b></span><span>${t("consentActive")}: <b>${dateLabel(c.expires_at)}</b></span></div>
   <p class="small muted" style="margin-top:6px">${esc((L(p, "conditions") || []).join(" · "))} · ${t("readOnlyNote")}</p></section>
   <section class="card" style="margin-top:16px"><h2>${t("profile")}</h2><div class="scroll"><table class="stack"><thead><tr><th>${t("colSticker")}</th><th>${t("colBrand")}</th><th>${t("colIng")}</th><th>${t("colStrength")}</th><th>${t("colDose")}</th><th>${t("colStatus")}</th></tr></thead><tbody>${rows}</tbody></table></div></section>
   <div class="grid2" style="margin-top:16px">
     <section class="card"><h2>${t("docAdherence7")}</h2>${pct !== null ? `<div style="font-size:38px;font-weight:800;line-height:1.2">${pct}%</div>` : `<p class="muted">${t("noLogs")}</p>`}
-    <p class="small muted" style="margin-top:6px">${t("docTaken7")}: <b>${schedLogs.length}</b> · ${t("docMissed7")}: <b>${missed7}</b> · ${t("alertsT")}: <b>${openAlerts}</b></p></section>
+    <p class="small muted" style="margin-top:6px">${t("docTaken7")}: <b>${schedLogs.length}</b> · ${t("docMissed7")}: <b>${missed7}</b> · ${t("alertsT")}: <b>${openAlerts}</b></p>${missedList ? `<ul class="nf-audit" style="margin-top:8px">${missedList}</ul>` : ""}</section>
     <section class="card"><h2>${t("consentAuditT")}</h2><ul class="nf-audit">${audit || `<li class="muted small">—</li>`}</ul><p class="small muted">${t("consentScope")}: ${t("scopeMeds")} · ${t("scopeLogs")}</p></section>
   </div>`;
 }
@@ -724,7 +738,7 @@ function vDoctor() {
   if (!s) return nafathGateCard();
   if (S.docView) {
     const p = byId("patients", S.docView);
-    if (p && consentFor(p.id)) return doctorFile(p, s);
+    if (p && consentFor(p.id)) return doctorFile(p);
     S.docView = null; // consent vanished (revoked/expired from another tab): fall back safely
   }
   return doctorHome(s);
@@ -736,9 +750,12 @@ function grantConsent(pid, days) {
   // Granting is an identity-bound action: without a live patient Nafath session,
   // start the verification flow instead of granting.
   if (!patientSessionValid(pid)) { openNafathFlow("patient", pid, () => render()); return; }
-  const req = (db.access_requests || []).find(r => r.patient_id === pid && r.status === "pending");
+  // One active consent per (patient, doctor) pair: a second grant (two verified
+  // tabs) must not create a duplicate that survives a later revoke.
+  if (consentFor(pid)) return;
+  const reqs = (db.access_requests || []).filter(r => r.patient_id === pid && r.status === "pending");
   const audit = [];
-  if (req) { (req.audit || []).forEach(x => audit.push(x)); req.status = "granted"; req.closed_at = nowISO(); }
+  reqs.forEach(r => { (r.audit || []).forEach(x => audit.push(x)); r.status = "granted"; r.closed_at = nowISO(); } );
   audit.push({ action: "granted", at: nowISO(), by: "patient", method: "nafath_simulated" });
   const expires = addDays(nowISO(), days);
   const u5 = byId("users", "U5") || {};
@@ -751,10 +768,17 @@ function grantConsent(pid, days) {
 }
 
 function revokeConsent(pid) {
-  const c = consentFor(pid); if (!c) return;
+  // Revoke is identity-bound too (symmetric with grant per the feature brief).
+  if (!patientSessionValid(pid)) { openNafathFlow("patient", pid, () => render()); return; }
+  // Revoke ALL active consents for the pair — never leave a second record
+  // keeping the doctor's access alive after the patient pulled the plug.
+  const actives = (db.consents || []).filter(c => c.patient_id === pid && c.doctor_id === "U5" && c.status === "active");
+  if (!actives.length) return;
   const p = byId("patients", pid), u5 = byId("users", "U5") || {};
-  c.status = "revoked"; c.revoked_at = nowISO();
-  (c.audit = c.audit || []).push({ action: "revoked", at: nowISO(), by: "patient", method: "nafath_simulated" });
+  actives.forEach(c => {
+    c.status = "revoked"; c.revoked_at = nowISO();
+    (c.audit = c.audit || []).push({ action: "revoked", at: nowISO(), by: "patient", method: "nafath_simulated" });
+  });
   addAlert({ patient_id: pid, type: "consent_change", severity: "medium", med_ids: [], message_ar: `ألغى المريض ${p.name_ar} موافقة الوصول للطبيب ${u5.name_ar}`, message_en: `Patient ${p.name_en} revoked ${u5.name_en}'s record access` });
   save(); toast(t("revokeDone")); render();
 }
@@ -765,6 +789,14 @@ function requestAccess(pid) {
   (db.access_requests = db.access_requests || []).push({ id: uid("AR"), patient_id: pid, doctor_id: "U5", status: "pending", created_at: nowISO(), closed_at: null, audit: [{ action: "requested", at: nowISO(), by: "doctor", method: "nafath_simulated" }] });
   addAlert({ patient_id: pid, type: "access_request", severity: "low", med_ids: [], message_ar: `طلب د. خالد العمري الوصول إلى ملف ${p.name_ar} الدوائي (للقراءة فقط) عبر بوابة نفاذ`, message_en: `Dr. Khalid Alomari requested read-only access to ${p.name_en}'s medication record via Nafath` });
   save(); toast(t("docRequested")); render();
+}
+
+// Close every pending request for the pair (idempotent across duplicate tabs).
+function closeAccessRequests(pid, status, by) {
+  (db.access_requests || []).filter(r => r.patient_id === pid && r.status === "pending").forEach(r => {
+    r.status = status; r.closed_at = nowISO();
+    (r.audit = r.audit || []).push({ action: status === "granted" ? "granted" : "declined", at: nowISO(), by, method: "nafath_simulated" });
+  });
 }
 
 // Patient-side card inside pToday: Nafath verification, doctor access request,
@@ -781,7 +813,7 @@ function patientConsentCard(p) {
     body = `<p class="muted">${t("consentIntro")}</p>${reqBox}
     <div class="row" style="margin-top:12px"><button class="btn big" data-act="pt-verify">${t("verifyBtn")}</button></div>`;
   } else if (c) {
-    const audit = (c.audit || []).slice(-6).reverse().map(x => `<li><span class="chip gray">${t("audit_" + x.action)}</span> <span class="small muted">${dateLabel(x.at)} · ${timeLabel(x.at.slice(11, 16))}</span></li>`).join("");
+    const audit = (c.audit || []).slice(-6).reverse().map(x => `<li><span class="chip gray">${esc(t("audit_" + x.action))}</span> <span class="small muted">${dateLabel(x.at)} · ${timeLabel(x.at.slice(11, 16))}</span></li>`).join("");
     body = `${verLine}
     <div class="facts" style="margin-top:10px"><span><b>${t("consentActive")}: ${dateLabel(c.expires_at)}</b></span><span>${t("consentScope")}: ${t("scopeMeds")} · ${t("scopeLogs")}</span><span>${t("readOnlyNote")}</span></div>
     <details class="side" style="margin-top:10px"><summary>${t("consentAuditT")}</summary><ul class="nf-audit">${audit}</ul></details>
@@ -1404,7 +1436,7 @@ else if (a === "appt-remind") { save(); toast(t("apptReminded")); }
   else if (a === "pt-grant") { if (!patientSessionValid(S.patientId)) { openNafathFlow("patient", S.patientId, () => render()); return; } grantConsent(S.patientId, Number(val("cd-dur")) || 30); }
   else if (a === "pt-revoke") openModal(`<h2>${t("revokeBtn")}</h2><p>${t("revokeQ")}</p><div class="row"><button class="btn danger" data-act="pt-revoke-yes">${t("revokeBtn")}</button><button class="btn ghost" data-act="close">${t("cancel")}</button></div>`);
   else if (a === "pt-revoke-yes") { closeModal(); revokeConsent(S.patientId); }
-  else if (a === "pt-decline") { const req = (db.access_requests || []).find(r => r.patient_id === S.patientId && r.status === "pending"); if (req) { req.status = "declined"; req.closed_at = nowISO(); (req.audit = req.audit || []).push({ action: "declined", at: nowISO(), by: "patient" }); save(); toast(t("declinedMsg")); render(); } }
+  else if (a === "pt-decline") { if ((db.access_requests || []).some(r => r.patient_id === S.patientId && r.status === "pending")) { closeAccessRequests(S.patientId, "declined", "patient"); save(); toast(t("declinedMsg")); render(); } }
 });
 try { speechSynthesis.getVoices(); } catch (e) {}
 render();
