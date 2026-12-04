@@ -704,7 +704,26 @@ function kApprove(p) {
 const val = id => { const el = document.getElementById(id); return el ? el.value.trim() : ""; };
 const chk = id => { const el = document.getElementById(id); return !!(el && el.checked); };
 function showErr(k, msg) { const el = document.getElementById("er-" + k); if (el) { el.textContent = msg; el.scrollIntoView({ block: "center" }); } }
-function resolveRelated(m) { db.alerts.forEach(a => { if (a.status === "new" && (a.med_ids || []).includes(m.id)) { a.status = "reviewed"; a.reviewed_by = "U4"; } }); }
+// Alerts are safety records and must never be closed silently on the
+// pharmacist's behalf. Resolving them is only legitimate when the med is
+// APPROVED: the pharmacist sees all related alerts inline in the review card,
+// so approval is an informed decision — recorded explicitly for audit.
+// On rejection the alerts stay "new": an early_depletion alert outlives a
+// rejected renewal, and remaining alerts are still explicitly acknowledged
+// through the alert "ack" action. The decision guard keeps this safe even if
+// a future call site passes the wrong decision.
+function resolveRelated(m, decision) {
+  if (decision !== "approved") return;
+  db.alerts.forEach(a => {
+    if (a.status === "new" && (a.med_ids || []).includes(m.id)) {
+      a.status = "reviewed";
+      a.reviewed_by = "U4";
+      a.reviewed_at = nowISO();
+      a.review_reason = "med_approved";
+      a.review_med_id = m.id;
+    }
+  });
+}
 function approve(mid) {
   const m = byId("patient_meds", mid), d = drugOf(m);
   const times = ["07:00", "08:00", "13:00", "20:00", "21:00"].filter(x => chk(`tm-${mid}-${x.replace(":", "")}`)), prn = chk(`tm-${mid}-prn`);
@@ -720,14 +739,14 @@ function approve(mid) {
   }
   Object.assign(m, { status: "approved", times, as_needed: !times.length, dose_tabs: dt, color: val("co-" + mid), number: Number(val("nu-" + mid)) || 1, symbol: val("sy-" + mid), ...prnCfg,
     instructions_ar: ia, instructions_en: val("ie-" + mid) || ia, duration_ar: val("du-" + mid) || "", duration_en: val("du-" + mid) || "", precautions_ar: val("pr-" + mid), precautions_en: val("pr-" + mid), approved_by: "U4" });
-  resolveRelated(m); delete S.err[mid];
+  resolveRelated(m, "approved"); delete S.err[mid];
   db.plan_changes.push({ id: uid("PC"), patient_id: m.patient_id, patient_med_id: m.id, date: today(), by: "U4", change_ar: `اعتماد ${d.brand_ar}`, change_en: `${d.brand_en} approved` });
   save(); toast(t("approvedMsg")); render();
 }
 function reject(mid) {
   const m = byId("patient_meds", mid), d = drugOf(m), note = val("no-" + mid);
   if (!note) return showErr(mid, t("needNote"));
-  Object.assign(m, { status: "rejected", pharmacist_note: note }); resolveRelated(m); delete S.err[mid];
+  Object.assign(m, { status: "rejected", pharmacist_note: note }); resolveRelated(m, "rejected"); delete S.err[mid];
   db.plan_changes.push({ id: uid("PC"), patient_id: m.patient_id, patient_med_id: m.id, date: today(), by: "U4", change_ar: `لم يُعتمد ${d.brand_ar}: ${note}`, change_en: `${d.brand_en} not approved: ${note}` });
   save(); toast(t("rejectedMsg")); render();
 }
