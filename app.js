@@ -688,7 +688,7 @@ function kApprove(p) {
     return `<article class="card"><div class="row" style="align-items:flex-start"><div style="width:170px">${boxSVG(d)}</div><div style="flex:1 1 240px"><h3>${esc(L(d, "brand"))} <bdi dir="ltr">${esc(d.strength)}</bdi></h3><p class="muted">${esc(ingName(d.active_ingredient))} · ${t(m.source)} · ${esc(userName(m.added_by))}</p>
     ${rel.length ? `<p style="margin-top:8px"><b>${t("related")}:</b></p><div class="list" style="margin-top:6px">${rel.map(a => `<div class="row">${sevChip(a.severity)}<span class="small">${esc(L(a, "message"))}</span></div>`).join("")}</div>` : ""}</div></div>
     <div class="grid2" style="margin-top:14px"><fieldset class="field" style="border:0;padding:0;margin:0"><legend>${t("times")}</legend><div class="row">${TIMES.map(x => `<label class="check" style="padding:4px 0"><input type="checkbox" id="tm-${m.id}-${x.replace(":", "")}"> ${timeLabel(x)}</label>`).join("")}<label class="check" style="padding:4px 0"><input type="checkbox" id="tm-${m.id}-prn"> ${t("asNeeded")}</label></div></fieldset>
-    <fieldset class="field" style="border:0;padding:0;margin:0;grid-column:1/-1"><legend>${t("prnLimitTitle")}</legend><div class="row" style="margin-top:6px"><label class="field">${t("maxDaily")}<input id="mx-${m.id}" type="number" min="1" step="1" value="${m.max_daily_doses || 6}" style="width:110px"></label>
+    <fieldset class="field" id="prn-lim-${m.id}" hidden style="border:0;padding:0;margin:0;grid-column:1/-1"><legend>${t("prnLimitTitle")}</legend><div class="row" style="margin-top:6px"><label class="field">${t("maxDaily")}<input id="mx-${m.id}" type="number" min="1" step="1" value="${m.max_daily_doses || 6}" style="width:110px"></label>
     <label class="field">${t("minInterval")}<input id="mi-${m.id}" type="number" min="0" step="0.5" value="${m.min_interval_minutes != null ? m.min_interval_minutes / 60 : 4}" style="width:110px"></label>
     <label class="field">${t("enforcement")}<select id="me-${m.id}"><option value="block" ${(m.enforcement || "block") === "block" ? "selected" : ""}>${t("enfBlock")}</option><option value="warn" ${m.enforcement === "warn" ? "selected" : ""}>${t("enfWarn")}</option></select></label></div></fieldset>
     <div class="row"><label class="field">${t("color")}<select id="co-${m.id}">${PALETTE.map(c => `<option value="${c[0]}" ${c === freeC ? "selected" : ""}>${lang === "ar" ? c[1] : c[2]}</option>`).join("")}</select></label>
@@ -825,6 +825,13 @@ modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
 document.addEventListener("change", e => {
   if (e.target.id === "psel") { S.patientId = e.target.value; render(); }
   if (e.target.id === "match" && S.scan) { S.scan.drugId = e.target.value; render(); }
+  // Show the PRN daily-limit fieldset only while "as needed" is checked (feature 7);
+  // approve() enforces the same rule server-side of the form, this is just UI clarity.
+  if (e.target.type === "checkbox" && e.target.id && e.target.id.startsWith("tm-")) {
+    const mid = e.target.id.slice(3, e.target.id.lastIndexOf("-"));
+    const fs = document.getElementById("prn-lim-" + mid);
+    if (fs) fs.hidden = !document.getElementById("tm-" + mid + "-prn").checked;
+  }
 });
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-act]"); if (!b) return;
