@@ -811,19 +811,21 @@ function mountAssist() {
 // provided explicitly in both languages so any prompt variant can use them.
 function assistVars() {
   const p = byId("patients", S.patientId);
+  if (!p) return {}; // unknown patient: emit empty context instead of crashing render
   const meds = medsOf(p.id).filter(m => m.status === "approved").map(m => {
     const d = drugOf(m);
+    if (!d) return null; // dangling drug ref: skip the med instead of crashing render
     const tm = (m.times || []).map(x => timeLabel(x)).join(", ");
-    const prn = m.as_needed ? (lang === "ar" ? "عند الحاجة فقط" : "as needed only") : "";
+    const prn = m.as_needed ? (lang === "ar" ? t("asNeeded") + " فقط" : t("asNeeded") + " only") : "";
     const base = lang === "ar" ? `${d.brand_ar} ${d.strength}` : `${d.brand_en} ${d.strength}`;
     return [base, tm, prn].filter(Boolean).join(" · ");
-  });
+  }).filter(Boolean);
   return {
     lang,
     patient_name: L(p, "name"),
     patient_name_ar: p.name_ar, patient_name_en: p.name_en,
     patient_age: p.age,
-    meds_summary: meds.join(" ; "),
+    meds_summary: meds.join(SEP()),
   };
 }
 // Push the current context onto the widget. Only attributes change — the
@@ -934,7 +936,7 @@ document.addEventListener("click", e => {
   else if (a === "count-save") { const v = Number(val("cnt")); if (val("cnt") !== "" && v >= 0) recordCount(mid, v); }
   else if (a === "send-review") { const pid = byId("users", "U2").patient_ids[0]; db.reviews.push({ id: uid("R"), patient_id: pid, requested_by: "U2", requested_at: nowISO(), reviewer: "U4", status: "pending" }); save(); toast(t("reviewSent")); render(); }
   else if (a === "kpt") { S.kPatient = b.dataset.p; render(); }
-  else if (a === "ack") { const al = byId("alerts", b.dataset.a); al.status = "reviewed"; al.reviewed_by = "U4"; save(); render(); }
+  else if (a === "ack") { const al = byId("alerts", b.dataset.a); if (al && al.status === "new") { al.status = "reviewed"; al.reviewed_by = "U4"; al.reviewed_at = nowISO(); al.review_reason = "manual_ack"; save(); render(); } }
   else if (a === "save-check") {
     const p = byId("patients", S.kPatient), ck = { dose: chk("ck-dose"), duration: chk("ck-duration"), kidney_liver: chk("ck-kidney_liver"), elderly_fit: chk("ck-elderly_fit") };
     const pend = db.reviews.find(r => r.patient_id === p.id && r.status === "pending");
