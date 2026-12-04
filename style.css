@@ -117,3 +117,46 @@ th{font-size:13px;color:var(--muted);font-weight:700}
 @media(max-width:600px){.box-btn{width:84px}.pair{gap:6px}.dose{grid-template-columns:auto minmax(0,1fr)}.dose-act{grid-column:1/-1}.dose-act .btn{width:100%}.view-patient{font-size:18px}
 table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted);font-size:12px}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* RAWAN-1: الدواء اللي انأخذ يختفي تماماً من واجهة المريض، وإذا اختفت كل أدوية الفترة يختفي عنوانها (الصباح/الظهر/المساء) */
+.dose.done{display:none}
+.slot:not(:has(.dose:not(.done))){display:none}
+
+/* RAWAN-2: المساعد الصوتي (تحت أدويتي اليوم): واضح وكبير لكبار السن */
+.assist{padding:32px 20px;gap:16px;margin-top:32px}
+.assist > svg{width:120px;height:120px;cursor:pointer;animation:rawan-pulse 2.4s ease-in-out infinite}
+@keyframes rawan-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.assist h2{font-size:clamp(26px,4vw,32px)}
+.assist .ex li,.assist .ex button{font-size:20px;padding:10px 20px;font-weight:700;cursor:pointer;transition:transform .1s}
+.assist .ex button{border:0;background:var(--soft);color:var(--brand);border-radius:999px}
+.assist .ex li:hover,.assist .ex button:hover{transform:translateY(-2px)}
+.assist .ex li:active,.assist .ex button:active{transform:scale(.97)}
+
+/* RAWAN-4: سطر استخدام الدواء تحت الاسم: خط متوسط وبلون مميز */
+.dose .use{font-size:18px;font-weight:500;color:var(--brand);margin-top:2px}
+
+/* RAWAN-5: صندوق الآثار الجانبية (واجهة المرافق): يتفتح بالضغط */
+.side{margin-top:10px;background:var(--md-bg);border-radius:12px;padding:10px 14px}
+.side summary{cursor:pointer;font-weight:700;color:var(--med);min-height:32px}
+.side p{margin-top:6px;font-size:16px}
+
+/* RAWAN-6 تنبيه الموعد القادم */
+.remind-banner{margin:14px 0;background:var(--md-bg);border-inline-start:6px solid var(--med);border-radius:14px;padding:14px 18px;font-size:19px;display:grid;gap:4px}
+.remind-banner.hour{background:var(--hi-bg);border-color:var(--high)}
+.remind-banner b{font-size:22px}
+
+/* RAWAN-7 أزرار إجراءات المساعد الصوتي (حجز موعد + طلب الصيدلي) */
+.assist-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+/* رفع إشعار Toast قليلًا على الجوال حتى لا يغطيه زر الوكيل الصوتي */
+@media (max-width: 600px) {
+  #toast {
+    bottom: 84px;
+  }
+}
