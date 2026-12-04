@@ -39,7 +39,7 @@ ar: {
   home: "الرئيسية", rPatient: "واجهة المريض", rCare: "واجهة المرافق", rClinic: "لوحة الصيدلي والطبيب",
   rPatientD: "أدوية اليوم بالألوان والأرقام والرموز، مع شرح صوتي بضغطة واحدة.", rCareD: "إضافة الأدوية بالتصوير، ومتابعة الجرعات والكميات عن بُعد.", rClinicD: "الملف الدوائي الموحد، وكشف التعارضات والتكرار، واعتماد التعليمات.",
   langBtn: "English", reset: "إعادة ضبط البيانات", resetQ: "هل تريد إعادة جميع البيانات إلى وضع البداية؟ ستُحذف كل التغييرات.", resetYes: "نعم، أعد الضبط", cancel: "إلغاء", resetDone: "أُعيدت البيانات إلى وضع البداية",
-  hello: "مرحبًا يا", todayT: "أدويتي اليوم", assistant: "المساعد الصوتي", reminders: "التذكيرات",
+  hello: "مرحبًا يا", todayT: "أدويتي اليوم", reminders: "التذكيرات",
   morning: "الصباح", noon: "الظهر", evening: "المساء", prn: "عند الحاجة فقط", tapHint: "الضغط على الرمز الملوّن أو العلبة يشغّل شرح الدواء صوتيًا.",
   takeIt: "أخذتها", taken: "أُخذت", late: "متأخرة", overdue: "فات موعدها", missedLbl: "فائتة", tookOne: "أخذت حبة", timesToday: "عدد المرات اليوم:",
   logged: "سُجّلت الجرعة بنجاح", tab1: "حبة", tabN: "حبات",
@@ -91,7 +91,7 @@ ar: {
   prnToday: "اليوم", prnOf: "من", limitReached: "بلغتَ الحد اليومي المحدد من الطبيب لهذا الدواء", limitNote: "راجع الصيدلي أو الطبيب قبل تناول المزيد", nextIn: "يمكن تسجيل جرعة أخرى بعد", hours: "ساعة", minutes: "دقيقة",
   prnLimitTitle: "حد «عند الحاجة» اليومي", maxDaily: "الحد الأقصى اليومي (عدد الجرعات)", minInterval: "أقل فاصل بين الجرعات (ساعات)", enforcement: "عند بلوغ الحد", enfBlock: "منع تسجيل جرعة إضافية", enfWarn: "السماح مع تحذير",
   needLimit: "حدّد الحد الأقصى اليومي (جرعة واحدة على الأقل)", blockWarnT: "تجاوز الحد اليومي", blockWarnQ: "هذه الجرعة تتجاوز الحد اليومي أو الفاصل الزمني الذي حدده الطبيب. هل تريد تسجيلها مع تسجيل تحذير للصيدلي؟", forceTake: "تسجيل مع تحذير",
-  openAssist: "افتح المساعد الصوتي", assistNetErr: "تعذر تحميل المساعد الصوتي. تأكد من الاتصال بالإنترنت ثم أعد المحاولة.", retry: "إعادة المحاولة",
+  assistNetErr: "تعذر تحميل المساعد الصوتي. تأكد من الاتصال بالإنترنت ثم أعد المحاولة.", retry: "إعادة المحاولة",
   missedTitle: "جرعة لم تُؤخذ في وقتها", missedTakeBtn: "سجّل الجرعة الآن", missedRemindBtn: "ذكّره الآن", missedHandled: "أُرسل التذكير", missedClosed: "انتهى يومها بلا تسجيل", missedTaken: "سُجّلت متأخرة"
 },
 en: {
@@ -100,7 +100,7 @@ en: {
   home: "Home", rPatient: "Patient", rCare: "Caregiver", rClinic: "Pharmacist & doctor",
   rPatientD: "Today's medicines by colour, number and symbol, with spoken instructions.", rCareD: "Add medicines by photo, follow doses and quantities remotely.", rClinicD: "Unified record, interactions, duplicates and approval.",
   langBtn: "عربي", reset: "Reset data", resetQ: "Reset all data to the starting state? Your changes will be lost.", resetYes: "Yes, reset", cancel: "Cancel", resetDone: "Data reset",
-  hello: "Welcome,", todayT: "Today's medicines", assistant: "Voice assistant", reminders: "Reminders",
+  hello: "Welcome,", todayT: "Today's medicines", reminders: "Reminders",
   morning: "Morning", noon: "Afternoon", evening: "Evening", prn: "Only when needed", tapHint: "Tap the coloured symbol to hear about the medicine.",
   takeIt: "I took it", taken: "Taken", late: "Late", overdue: "Missed time", missedLbl: "Missed", tookOne: "I took one", timesToday: "Today:",
   logged: "Dose recorded. Well done!", tab1: "tablet", tabN: "tablets",
@@ -152,7 +152,7 @@ en: {
   prnToday: "Today", prnOf: "of", limitReached: "You have reached the daily limit set by the doctor for this medicine", limitNote: "Check with your pharmacist or doctor before taking more", nextIn: "Next dose can be recorded in", hours: "h", minutes: "min",
   prnLimitTitle: "Daily as-needed limit", maxDaily: "Maximum doses per day", minInterval: "Minimum time between doses (hours)", enforcement: "When the limit is reached", enfBlock: "Block extra doses", enfWarn: "Allow with a warning",
   needLimit: "Set the maximum daily limit (at least 1 dose)", blockWarnT: "Daily limit exceeded", blockWarnQ: "This dose exceeds the daily limit or minimum interval set by the doctor. Record it with a warning to the pharmacist?", forceTake: "Record with warning",
-  openAssist: "Open the voice assistant", assistNetErr: "Could not load the voice assistant. Check your connection and try again.", retry: "Retry",
+  assistNetErr: "Could not load the voice assistant. Check your connection and try again.", retry: "Retry",
   missedTitle: "A dose was not taken on time", missedTakeBtn: "Record dose now", missedRemindBtn: "Remind now", missedHandled: "Reminder sent", missedClosed: "Day ended without a dose", missedTaken: "Recorded late"
 }};
 const t = k => T[lang][k] ?? T.ar[k] ?? k;
@@ -863,7 +863,7 @@ function ensureAssistScript() {
 // automatically through render()'s wasAssist logic.
 function refreshAssistChrome() {
   const top = document.getElementById("assist-chrome-top"), bottom = document.getElementById("assist-chrome-bottom");
-  if (top) top.innerHTML = `<button class="btn ghost assist-back" data-act="assist-back">↩ ${t("backToday")}</button>${micSVG(120)}<h2>${t("askMe")}</h2><p class="muted">${t("assistHint")}</p>`;
+  if (top) top.innerHTML = `<button class="btn ghost assist-back" data-act="assist-back">${t("backToday")}</button>${micSVG(120)}<h2>${t("askMe")}</h2><p class="muted">${t("assistHint")}</p>`;
   if (bottom) bottom.innerHTML = `
   <div class="assist-actions">
     <button class="btn" data-act="book-appt">📅 ${t("bookApptBtn")}</button>
