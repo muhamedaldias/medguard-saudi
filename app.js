@@ -1,0 +1,585 @@
+// MedGuard Saudi: منطق الواجهات الثلاث
+// النصوص العربية والإنجليزية في الكائن T (ابحثوا عن: const T =)
+{
+const SEED = window.MEDGUARD_SEED;
+const VOICE = window.MEDGUARD_VOICE || {};
+const BASE = "2026-12-03", KEY = "medguard_db_" + (window.MEDGUARD_DATA_VERSION || "1");
+const pad = n => String(n).padStart(2, "0");
+const fmtD = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+const today = () => fmtD(new Date());
+const parseD = s => { const [y, m, d] = s.slice(0, 10).split("-").map(Number); return new Date(y, m - 1, d); };
+const addDays = (s, n) => { const d = parseD(s); d.setDate(d.getDate() + n); return fmtD(d) + s.slice(10); };
+const diffDays = (a, b) => Math.round((parseD(b) - parseD(a)) / 864e5);
+const nowHM = () => { const d = new Date(); return pad(d.getHours()) + ":" + pad(d.getMinutes()); };
+const nowISO = () => today() + "T" + nowHM() + ":00";
+const mins = hm => { const [h, m] = hm.split(":").map(Number); return h * 60 + m; };
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const uid = p => p + Date.now().toString(36) + Math.floor(Math.random() * 1e4);
+
+function freshSeed() {
+  const off = diffDays(BASE, today());
+  const walk = v => {
+    if (typeof v === "string" && /^\d{4}-\d{2}-\d{2}/.test(v)) return addDays(v, off);
+    if (Array.isArray(v)) return v.map(walk);
+    if (v && typeof v === "object") { const o = {}; for (const k in v) o[k] = walk(v[k]); return o; }
+    return v;
+  };
+  return walk(SEED);
+}
+function load() { try { const s = localStorage.getItem(KEY); if (s) return JSON.parse(s); } catch (e) {} return freshSeed(); }
+let db = load();
+let bc = null;
+function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} try { bc && bc.postMessage(1); } catch (e) {} }
+
+let lang = "ar"; try { lang = localStorage.getItem("mg_lang") || "ar"; } catch (e) {}
+const T = {
+ar: {
+  tagline: "ملف دوائي موحّد يربط المريض والمرافق والصيدلي، ومساعد صوتي يتحدث باللهجة السعودية.",
+  demoNote: "نموذج أولي لهاكاثون الابتكار الصحي. جميع البيانات افتراضية.",
+  home: "الرئيسية", rPatient: "واجهة المريض", rCare: "واجهة المرافق", rClinic: "لوحة الصيدلي والطبيب",
+  rPatientD: "أدوية اليوم بالألوان والأرقام والرموز، مع شرح صوتي بضغطة واحدة.", rCareD: "إضافة الأدوية بالتصوير، ومتابعة الجرعات والكميات عن بُعد.", rClinicD: "الملف الدوائي الموحد، وكشف التعارضات والتكرار، واعتماد التعليمات.",
+  langBtn: "English", reset: "إعادة ضبط البيانات", resetQ: "هل تريد إعادة جميع البيانات إلى وضع البداية؟ ستُحذف كل التغييرات.", resetYes: "نعم، أعد الضبط", cancel: "إلغاء", resetDone: "أُعيدت البيانات إلى وضع البداية",
+  hello: "مرحبًا يا", todayT: "أدويتي اليوم", assistant: "المساعد الصوتي", reminders: "التذكيرات",
+  morning: "الصباح", noon: "الظهر", evening: "المساء", prn: "عند الحاجة فقط", tapHint: "الضغط على الرمز الملوّن أو العلبة يشغّل شرح الدواء صوتيًا.",
+  takeIt: "أخذتها", taken: "أُخذت", late: "متأخرة", overdue: "فات موعدها", missedLbl: "فائتة", tookOne: "أخذت حبة", timesToday: "عدد المرات اليوم:",
+  logged: "سُجّلت الجرعة بنجاح", tab1: "حبة", tabN: "حبات",
+  listen: "استمع", share: "إرسال عبر واتساب", close: "إغلاق", instructions: "التعليمات", duration: "مدة العلاج", precautions: "الاحتياطات", ingredient: "المادة الفعالة", num: "رقم",
+  askMe: "اسألني عن أدويتك", assistHint: "اضغط زر الاتصال وتحدّث. أفهم اللهجة السعودية، وأرد بالإنجليزية إذا كان السؤال بالإنجليزية.",
+  noAgent: "يظهر المساعد الصوتي هنا بعد إضافة agent-id في أعلى الكود (const AGENT_ID).", micNote: "يعمل الميكروفون على الرابط المنشور عبر متصفح Edge أو Chrome.",
+  ex: ["وش أدويتي الظهر؟", "وش الحبة الحمراء؟", "متى موعدي الجاي؟", "What do I take at night?"],
+  nextDoses: "الجرعات القادمة", appts: "المواعيد الطبية", remind3: "تذكير قبل الموعد بثلاثة أيام", remindNight: "تذكير ليلة الموعد", refill: "أدوية قاربت على النفاد",
+  daysLeft: "يكفي تقريبًا", days: "أيام", noRefill: "جميع الأدوية تكفي أكثر من أسبوع", allDone: "اكتملت جرعات اليوم",
+  shareTitle: "إرسال التعليمات عبر واتساب", sendTo: "إلى", voiceNote: "رسالة صوتية: تعليمات", sendBtn: "إرسال", sent: "تم الإرسال", simNote: "محاكاة: سيُربط مع واتساب في النسخة الفعلية.",
+  patientSel: "التجربة باسم المريض:", consentQ: "هل توافق على أن يتابع مرافقك أدويتك؟", consentYes: "أوافق",
+  careFor: "متابعة", consented: "بموافقة المريض", cHome: "الرئيسية", cAdd: "إضافة دواء", cProfile: "الملف الدوائي", cLog: "سجل الجرعات", cAppts: "المواعيد والتغييرات", cSend: "الإرسال للصيدلي",
+  adherence: "نسبة الالتزام اليوم", missed3: "الجرعات الفائتة (آخر 3 أيام)", medsCount: "الأدوية المعتمدة", pendingCount: "بانتظار المراجعة",
+  alertsFor: "التنبيهات", noAlerts: "لا توجد تنبيهات جديدة", activity: "آخر النشاطات", pharmNotes: "ملاحظات الصيدلي",
+  step1: "1. تصوير العلبة أو اختيار صورة", step2: "2. نتيجة التعرّف", step3: "3. التأكيد",
+  pickSample: "صور جاهزة للتجربة:", upload: "رفع صورة علبة من الجهاز", scanning: "جارٍ قراءة النص على العلبة…",
+  brand: "الاسم التجاري", strength: "التركيز", confidence: "دقة المطابقة", changeMatch: "تصحيح المطابقة عند الحاجة", dupNote: "تنبيه: المادة الفعالة نفسها موجودة في",
+  source: "نوع الدواء", otc: "دون وصفة", supplement: "مكمل غذائي", prescription: "بوصفة طبية", qty: "عدد الحبات في العلبة",
+  confirmMatch: "تم التأكد من مطابقة الاسم والتركيز للعلبة", addBtn: "إضافة إلى الملف وإرسال للمراجعة", added: "أُضيف الدواء وأُرسل للصيدلي للمراجعة", addedAlerts: "أُضيف الدواء، ورفع النظام تنبيهات للصيدلي",
+  status_approved: "معتمد", status_pending_review: "بانتظار المراجعة", status_rejected: "غير معتمد",
+  remaining: "المتبقي التقديري", lastCount: "آخر عدّ", endDate: "ينفد تقريبًا في", countBtn: "عدّ الحبات", countSave: "حفظ العدد", countSaved: "حُفظ العدد",
+  earlyAlert: "تنبيه نفاد مبكر: العدد أقل من المتوقع", notLogged: "لم تُسجَّل", by_patient: "المريض", by_caregiver: "المرافق", by_system: "النظام",
+  planChanges: "تغييرات الخطة العلاجية", sendSummary: "ملخص الملف قبل الإرسال", sendRev: "إرسال الملف للصيدلي", reviewSent: "أُرسل الملف للصيدلي",
+  reviewPending: "أُرسل الملف، وهو بانتظار مراجعة الصيدلي", reviewDone: "آخر مراجعة مكتملة", newAlerts: "وصلت تنبيهات جديدة", justTook: "سجّل جرعة",
+  noLogs: "لا توجد سجلات", day: "اليوم", time: "الوقت", med: "الدواء", stat: "الحالة", by: "سُجّلت بواسطة",
+  patients: "المرضى", reviewReq: "طلب مراجعة", profile: "الملف الموحد", alertsT: "التنبيهات", checklist: "الفحص السريع", approve: "الاعتماد",
+  ackBtn: "تمت المراجعة", acked: "تمت مراجعته", sev_high: "عالية", sev_medium: "متوسطة", sev_low: "منخفضة",
+  type_duplicate_ingredient: "تكرار مادة فعالة", type_interaction: "تعارض دوائي", type_early_depletion: "نفاد مبكر", type_renal_elderly: "الكلى وكبار السن", type_missed_dose: "جرعات فائتة",
+  dup: "مكرر", colSticker: "الملصق", colBrand: "الاسم التجاري", colIng: "المادة الفعالة", colStrength: "التركيز", colDose: "الجرعة والوقت", colSource: "النوع", colBy: "أضافه", colStatus: "الحالة",
+  ck_dose: "الجرعات مناسبة", ck_duration: "مدة العلاج واضحة", ck_kidney: "وظائف الكلى والكبد", ck_elderly: "ملاءمة الأدوية لكبار السن", notes: "ملاحظات",
+  saveCheck: "حفظ المراجعة", checkSaved: "حُفظت المراجعة", times: "أوقات الجرعة", asNeeded: "عند الحاجة", color: "اللون", number: "الرقم", symbol: "الرمز",
+  insAr: "التعليمات بالعربية", insEn: "Instructions (English)", durAr: "مدة العلاج", precAr: "الاحتياطات", rejectNote: "ملاحظة للمرافق (مطلوبة عند عدم الاعتماد)",
+  approveBtn: "اعتماد وإظهار للمريض", rejectBtn: "عدم الاعتماد", approvedMsg: "اعتُمد الدواء وظهر للمريض والمرافق", rejectedMsg: "أُرسلت الملاحظة إلى المرافق", needNote: "يرجى كتابة ملاحظة للمرافق أولًا",
+  noPending: "لا توجد أدوية بانتظار الاعتماد", years: "سنة", egfr: "وظائف الكلى", allergies: "الحساسية", caregiver: "المرافق", related: "التنبيهات المرتبطة", chooseTime: "يرجى اختيار وقت الجرعة أو «عند الحاجة»",
+  systemNote: "النظام يرفع التنبيهات فقط، والقرار للمختص.", ongoing: "مستمر", reviewDoneBy: "راجعه", male: "ذكر", female: "أنثى", dosesUnit: "جرعة"
+},
+en: {
+  tagline: "One medication record for patient, caregiver and pharmacist, with a voice assistant that speaks Saudi Arabic.",
+  demoNote: "Prototype for the Health Innovation Hackathon. All data is fictional.",
+  home: "Home", rPatient: "Patient", rCare: "Caregiver", rClinic: "Pharmacist & doctor",
+  rPatientD: "Today's medicines by colour, number and symbol, with spoken instructions.", rCareD: "Add medicines by photo, follow doses and quantities remotely.", rClinicD: "Unified record, interactions, duplicates and approval.",
+  langBtn: "عربي", reset: "Reset data", resetQ: "Reset all data to the starting state? Your changes will be lost.", resetYes: "Yes, reset", cancel: "Cancel", resetDone: "Data reset",
+  hello: "Welcome,", todayT: "Today's medicines", assistant: "Voice assistant", reminders: "Reminders",
+  morning: "Morning", noon: "Afternoon", evening: "Evening", prn: "Only when needed", tapHint: "Tap the coloured symbol to hear about the medicine.",
+  takeIt: "I took it", taken: "Taken", late: "Late", overdue: "Missed time", missedLbl: "Missed", tookOne: "I took one", timesToday: "Today:",
+  logged: "Dose recorded. Well done!", tab1: "tablet", tabN: "tablets",
+  listen: "Listen", share: "Send on WhatsApp", close: "Close", instructions: "Instructions", duration: "Duration", precautions: "Precautions", ingredient: "Active ingredient", num: "No.",
+  askMe: "Ask me about your medicines", assistHint: "Press the call button and speak, in Arabic or English.",
+  noAgent: "The voice assistant appears here once the agent-id is pasted at the top of the code (const AGENT_ID).", micNote: "The microphone works on the published link (Netlify) in Edge or Chrome.",
+  ex: ["What do I take at noon?", "What is the red pill?", "When is my next appointment?", "وش أدويتي الليلة؟"],
+  nextDoses: "Next doses", appts: "Appointments", remind3: "Reminder 3 days before", remindNight: "Reminder the night before", refill: "Running low",
+  daysLeft: "Lasts about", days: "days", noRefill: "Every medicine lasts more than a week", allDone: "All of today's doses are done",
+  shareTitle: "Send instructions on WhatsApp", sendTo: "To", voiceNote: "Voice note: instructions for", sendBtn: "Send", sent: "Sent", simNote: "Simulation: the real version connects to WhatsApp.",
+  patientSel: "Try as patient:", consentQ: "Do you agree that your caregiver can follow your medicines?", consentYes: "I agree",
+  careFor: "Following", consented: "Patient consent given", cHome: "Overview", cAdd: "Add medicine", cProfile: "Medication record", cLog: "Dose log", cAppts: "Appointments", cSend: "Send to pharmacist",
+  adherence: "Adherence today", missed3: "Missed doses (3 days)", medsCount: "Approved medicines", pendingCount: "Awaiting review",
+  alertsFor: "Alerts", noAlerts: "No new alerts", activity: "Latest activity", pharmNotes: "Pharmacist notes",
+  step1: "1. Photograph the box or pick a sample", step2: "2. Recognition result", step3: "3. Confirm",
+  pickSample: "Sample photos:", upload: "Upload a photo of a box", scanning: "Reading the text on the box…",
+  brand: "Brand name", strength: "Strength", confidence: "Match confidence", changeMatch: "Correct the match if needed", dupNote: "Note: the same active ingredient is in",
+  source: "Type", otc: "Over the counter", supplement: "Supplement", prescription: "Prescription", qty: "Tablets in box",
+  confirmMatch: "I checked the name and strength match the box", addBtn: "Add to record and send for review", added: "Added and sent to the pharmacist", addedAlerts: "Added. The system raised alerts for the pharmacist",
+  status_approved: "Approved", status_pending_review: "Awaiting review", status_rejected: "Not approved",
+  remaining: "Estimated left", lastCount: "Last count", endDate: "Runs out about", countBtn: "Count tablets", countSave: "Save count", countSaved: "Count saved",
+  earlyAlert: "Early depletion alert: fewer tablets than expected", notLogged: "Not recorded", by_patient: "Patient", by_caregiver: "Caregiver", by_system: "System",
+  planChanges: "Treatment plan changes", sendSummary: "Summary before sending", sendRev: "Send record to the pharmacist", reviewSent: "Record sent to the pharmacist",
+  reviewPending: "The record is waiting for the pharmacist", reviewDone: "Last completed review", newAlerts: "New alerts arrived", justTook: "recorded a dose of",
+  noLogs: "No records", day: "Day", time: "Time", med: "Medicine", stat: "Status", by: "Recorded by",
+  patients: "Patients", reviewReq: "Review request", profile: "Unified record", alertsT: "Alerts", checklist: "Quick check", approve: "Approval",
+  ackBtn: "Mark reviewed", acked: "Reviewed", sev_high: "High", sev_medium: "Medium", sev_low: "Low",
+  type_duplicate_ingredient: "Duplicate ingredient", type_interaction: "Interaction", type_early_depletion: "Early depletion", type_renal_elderly: "Kidney & elderly", type_missed_dose: "Missed doses",
+  dup: "Duplicate", colSticker: "Sticker", colBrand: "Brand", colIng: "Ingredient", colStrength: "Strength", colDose: "Dose & time", colSource: "Type", colBy: "Added by", colStatus: "Status",
+  ck_dose: "Doses are appropriate", ck_duration: "Treatment duration is clear", ck_kidney: "Kidney and liver function", ck_elderly: "Suitable for older adults", notes: "Notes",
+  saveCheck: "Save review", checkSaved: "Review saved", times: "Dose times", asNeeded: "As needed", color: "Colour", number: "Number", symbol: "Symbol",
+  insAr: "التعليمات بالعربي", insEn: "Instructions (English)", durAr: "Duration", precAr: "Precautions", rejectNote: "Note to caregiver (required if not approved)",
+  approveBtn: "Approve and show to patient", rejectBtn: "Do not approve", approvedMsg: "Approved and shown to patient and caregiver", rejectedMsg: "Your note was sent to the caregiver", needNote: "Write a note to the caregiver first",
+  noPending: "Nothing awaiting approval", years: "years", egfr: "Kidney function", allergies: "Allergies", caregiver: "Caregiver", related: "Related alerts", chooseTime: "Pick a time or as needed",
+  systemNote: "The system only raises alerts. The decision is the clinician's.", ongoing: "Ongoing", reviewDoneBy: "Reviewed by", male: "Male", female: "Female", dosesUnit: "doses"
+}};
+const t = k => T[lang][k] ?? T.ar[k] ?? k;
+const L = (o, f) => o ? (o[f + "_" + lang] ?? o[f + "_ar"] ?? o[f + "_en"] ?? "") : "";
+const byId = (a, id) => db[a].find(x => x.id === id);
+const drugOf = m => byId("drug_catalog", m.drug_id);
+const ING = { metformin: ["ميتفورمين", "Metformin"], bisoprolol: ["بيسوبرولول", "Bisoprolol"], atorvastatin: ["أتورفاستاتين", "Atorvastatin"], aspirin: ["أسبرين", "Aspirin"], paracetamol: ["باراسيتامول", "Paracetamol"], ibuprofen: ["إيبوبروفين", "Ibuprofen"], levothyroxine: ["ليفوثيروكسين", "Levothyroxine"], "calcium carbonate": ["كربونات الكالسيوم", "Calcium carbonate"], amlodipine: ["أملوديبين", "Amlodipine"] };
+const ingName = (i, lg = lang) => (ING[i] || [i, i])[lg === "ar" ? 0 : 1];
+const PALETTE = [["#2563EB", "الأزرق", "blue"], ["#DC2626", "الأحمر", "red"], ["#7C3AED", "البنفسجي", "purple"], ["#EA580C", "البرتقالي", "orange"], ["#CA8A04", "الأصفر", "yellow"], ["#16A34A", "الأخضر", "green"], ["#DB2777", "الوردي", "pink"], ["#0D9488", "الفيروزي", "teal"], ["#92400E", "البني", "brown"]];
+const colorName = h => { const p = PALETTE.find(x => x[0].toLowerCase() === String(h).toLowerCase()); return p ? p[lang === "ar" ? 1 : 2] : ""; };
+const SYMS = { circle: ["دائرة", "circle"], heart: ["قلب", "heart"], moon: ["هلال", "moon"], star: ["نجمة", "star"], triangle: ["مثلث", "triangle"], sun: ["شمس", "sun"], square: ["مربع", "square"], diamond: ["معيّن", "diamond"] };
+const symName = s => (SYMS[s] || ["", ""])[lang === "ar" ? 0 : 1];
+const PACK = { D01: "#1E6FB8", D02: "#B91C1C", D03: "#4C1D95", D04: "#C2410C", D05: "#0F766E", D06: "#B45309", D07: "#9D174D", D08: "#166534", D09: "#475569", D10: "#1E3A8A" };
+
+function symPath(s, f) {
+  switch (s) {
+    case "heart": return `<path fill="${f}" d="M12 21s-7.6-4.6-9.4-9.3C1.3 8.3 3.6 4.8 7 4.8c2 0 3.4 1.1 5 3 1.6-1.9 3-3 5-3 3.4 0 5.7 3.5 4.4 6.9C19.6 16.4 12 21 12 21z"/>`;
+    case "moon": return `<path fill="${f}" d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.6 8.6 0 1 0 11.1 11.1z"/>`;
+    case "star": return `<polygon fill="${f}" points="12,2.5 14.9,8.6 21.5,9.3 16.6,13.8 18,20.4 12,17.1 6,20.4 7.4,13.8 2.5,9.3 9.1,8.6"/>`;
+    case "triangle": return `<polygon fill="${f}" points="12,3 22,20.5 2,20.5"/>`;
+    case "sun": return `<circle fill="${f}" cx="12" cy="12" r="5"/><path stroke="${f}" stroke-width="2.2" stroke-linecap="round" d="M12 1.8v3M12 19.2v3M1.8 12h3M19.2 12h3M4.8 4.8l2.1 2.1M17.1 17.1l2.1 2.1M4.8 19.2l2.1-2.1M17.1 6.9l2.1-2.1"/>`;
+    case "square": return `<rect fill="${f}" x="4" y="4" width="16" height="16" rx="3"/>`;
+    case "diamond": return `<polygon fill="${f}" points="12,2 22,12 12,22 2,12"/>`;
+    default: return `<circle fill="${f}" cx="12" cy="12" r="8.5"/>`;
+  }
+}
+const symSVG = (s, f, z) => `<svg class="stk-sym" viewBox="0 0 24 24" width="${z}" height="${z}" aria-hidden="true">${symPath(s, f)}</svg>`;
+function sticker(m, size = "md") {
+  if (!m.color) return `<span class="stk stk-${size} pending" title="${esc(t("status_pending_review"))}">?</span>`;
+  const z = size === "lg" ? 28 : 16;
+  return `<span class="stk stk-${size}" style="background:${esc(m.color)}" title="${esc(colorName(m.color) + " " + m.number + " " + symName(m.symbol))}">${symSVG(m.symbol, "#fff", z)}<b>${esc(m.number)}</b></span>`;
+}
+function boxSVG(d, m) {
+  const c = PACK[d.id] || "#334155";
+  const st = m && m.color ? `<g transform="translate(140 122)"><circle r="19" fill="${esc(m.color)}" stroke="#fff" stroke-width="3"/><g transform="translate(-6 -16) scale(.5)">${symPath(m.symbol, "#fff")}</g><text y="12" text-anchor="middle" font-size="14" font-weight="800" fill="#fff" font-family="Tajawal,sans-serif">${esc(m.number)}</text></g>` : "";
+  return `<svg class="box" viewBox="0 0 220 152" role="img" aria-label="${esc(d.brand_en + " " + d.strength)}"><polygon points="20,40 60,12 200,12 160,40" fill="${c}" opacity=".7"/><polygon points="160,40 200,12 200,118 160,146" fill="${c}" opacity=".5"/><rect x="20" y="40" width="140" height="106" fill="#fff" stroke="${c}" stroke-width="2"/><rect x="20" y="40" width="140" height="28" fill="${c}"/><text x="90" y="59" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" font-family="Tajawal,sans-serif">${esc(d.brand_en)}</text><text x="78" y="92" text-anchor="middle" font-size="15" font-weight="800" fill="#1f2937" font-family="Tajawal,sans-serif" direction="ltr" unicode-bidi="embed">${esc(d.strength)}</text><text x="78" y="110" text-anchor="middle" font-size="10" fill="#475569" font-family="Tajawal,sans-serif">${esc(d.active_ingredient)}</text>${st}</svg>`;
+}
+function timeLabel(hm) {
+  const [h, m] = hm.split(":").map(Number); const h12 = ((h + 11) % 12) + 1;
+  return lang === "ar" ? `${h12}:${pad(m)} ${h < 12 ? "ص" : "م"}` : `${h12}:${pad(m)} ${h < 12 ? "AM" : "PM"}`;
+}
+const dateLabel = s => parseD(s).toLocaleDateString(lang === "ar" ? "ar-SA-u-ca-gregory-nu-latn" : "en-GB", { weekday: "long", day: "numeric", month: "long" });
+const tabsTxt = n => lang === "ar" ? (n == 1 ? "حبة واحدة" : n == 2 ? "حبتان" : `${n} حبات`) : `${n} ${n == 1 ? t("tab1") : t("tabN")}`;
+const SEP = () => lang === "ar" ? "، " : " · ";
+const schedTxt = m => m.as_needed || !m.times.length ? t("asNeeded") : m.times.map(timeLabel).join(SEP());
+
+/* ---------- data actions ---------- */
+function dosesToday(pid) {
+  const d = today(), out = [];
+  db.patient_meds.filter(m => m.patient_id === pid && m.status === "approved" && !m.as_needed).forEach(m => (m.times || []).forEach(tm => {
+    const sch = d + "T" + tm + ":00";
+    out.push({ m, tm, sch, log: db.dose_logs.find(l => l.patient_med_id === m.id && l.scheduled_at === sch) });
+  }));
+  return out.sort((a, b) => mins(a.tm) - mins(b.tm));
+}
+function doseState(x) {
+  if (x.log) return x.log.status;
+  const late = mins(nowHM()) - mins(x.tm);
+  return late > 120 ? "overdue" : late >= -45 ? "due" : "upcoming";
+}
+function logDose(mid, sch) {
+  const m = byId("patient_meds", mid); if (!m) return;
+  const s = sch || nowISO();
+  const late = !!sch && mins(nowHM()) - mins(s.slice(11, 16)) > 60;
+  db.dose_logs.push({ id: uid("L"), patient_med_id: mid, scheduled_at: s, taken_at: nowISO(), status: late ? "late" : "taken", recorded_by: "patient" });
+  m.qty_remaining_est = Math.max(0, (m.qty_remaining_est || 0) - (m.dose_tabs || 1));
+  save(); toast(t("logged")); render();
+}
+function addAlert(a) { db.alerts.push(Object.assign({ id: uid("A"), status: "new", created_at: nowISO() }, a)); }
+function detect(m) {
+  const p = byId("patients", m.patient_id), d = drugOf(m); let n = 0;
+  db.patient_meds.filter(x => x.patient_id === m.patient_id && x.id !== m.id && x.status !== "rejected").forEach(o => {
+    const od = drugOf(o);
+    if (od.active_ingredient === d.active_ingredient) {
+      addAlert({ patient_id: p.id, type: "duplicate_ingredient", severity: "high", med_ids: [o.id, m.id],
+        message_ar: `تكرار مادة فعالة: ${od.brand_ar} و${d.brand_ar} كلاهما ${ingName(d.active_ingredient, "ar")}. خطر تجاوز الحد اليومي`,
+        message_en: `Duplicate ingredient: ${od.brand_en} and ${d.brand_en} are both ${ingName(d.active_ingredient, "en")}. Risk of exceeding the daily limit` }); n++;
+    }
+    const r = db.interaction_rules.find(r => (r.ingredient_a === d.active_ingredient && r.ingredient_b === od.active_ingredient) || (r.ingredient_b === d.active_ingredient && r.ingredient_a === od.active_ingredient));
+    if (r) { addAlert({ patient_id: p.id, type: "interaction", severity: r.severity, med_ids: [m.id, o.id], rule_id: r.id,
+      message_ar: `تعارض محتمل: ${d.brand_ar} مع ${od.brand_ar}. ${r.note_ar}`, message_en: `Possible interaction: ${d.brand_en} with ${od.brand_en}. ${r.note_en}` }); n++; }
+  });
+  if (d.elderly_note_ar && (p.age >= 65 || p.egfr < 60)) { addAlert({ patient_id: p.id, type: "renal_elderly", severity: "medium", med_ids: [m.id],
+    message_ar: `${d.brand_ar} لمريض عمره ${p.age} ووظائف الكلى eGFR ${p.egfr}: ${d.elderly_note_ar}`, message_en: `${d.brand_en} for a ${p.age}-year-old with eGFR ${p.egfr}: needs review` }); n++; }
+  return n;
+}
+function recordCount(mid, val) {
+  const m = byId("patient_meds", mid), d = drugOf(m), est = m.qty_remaining_est;
+  m.last_actual_count = val;
+  if (val < 0.8 * est) {
+    addAlert({ patient_id: m.patient_id, type: "early_depletion", severity: "medium", med_ids: [m.id],
+      message_ar: `نفاد مبكر: المتوقع ${est} حبة ${d.brand_ar} والعدد الفعلي ${val}. احتمال استخدام زائد أو جرعات مضاعفة`,
+      message_en: `Early depletion: ${est} ${d.brand_en} tablets expected, ${val} counted. Possible overuse or double doses` });
+    toast(t("earlyAlert"));
+  } else toast(t("countSaved"));
+  m.qty_remaining_est = val; S.countFor = null; save(); render();
+}
+const sevRank = { high: 0, medium: 1, low: 2 };
+const alertsOf = pid => db.alerts.filter(a => a.patient_id === pid).sort((a, b) => (a.status === "new" ? 0 : 1) - (b.status === "new" ? 0 : 1) || sevRank[a.severity] - sevRank[b.severity] || (b.created_at > a.created_at ? 1 : -1));
+const medsOf = pid => db.patient_meds.filter(m => m.patient_id === pid);
+const daysLeft = m => { const daily = (m.times || []).length * (m.dose_tabs || 1); return daily ? Math.floor((m.qty_remaining_est || 0) / daily) : null; };
+
+/* ---------- state + ui helpers ---------- */
+const S = { pTab: "today", cTab: "home", kTab: "profile", kPatient: "PT1", patientId: "PT1", scan: null, countFor: null, err: {} };
+const route = () => { const h = (location.hash || "#home").slice(1); return ["home", "patient", "caregiver", "clinic"].includes(h) ? h : "home"; };
+let toastTimer;
+function toast(msg) { const el = document.getElementById("toast"); el.textContent = msg; el.classList.add("on"); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("on"), 3200); }
+const modal = document.getElementById("modal");
+function openModal(html) { modal.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${html}</div>`; modal.hidden = false; const b = modal.querySelector("button"); b && b.focus(); }
+function closeModal() { modal.hidden = true; modal.innerHTML = ""; try { stopAudio(); } catch (e) {} }
+const tabBar = (key, items) => `<div class="tabs" role="tablist">${items.map(([v, label]) => `<button role="tab" aria-selected="${S[key] === v}" class="${S[key] === v ? "on" : ""}" data-act="tab" data-k="${key}" data-v="${v}">${label}</button>`).join("")}</div>`;
+const sevChip = s => `<span class="chip ${s}">${t("sev_" + s)}</span>`;
+const statusChip = s => `<span class="chip ${s === "approved" ? "ok" : s === "rejected" ? "gray" : "medium"}">${t("status_" + s)}</span>`;
+const userName = id => { const u = byId("users", id); return u ? L(u, "name") : ""; };
+const byLabel = r => t("by_" + r) || r;
+
+function renderTop(r) {
+  const nav = [["home", t("home")], ["patient", t("rPatient")], ["caregiver", t("rCare")], ["clinic", t("rClinic")]];
+  document.getElementById("top").innerHTML = `<a class="logo" href="#home"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2l12 4.5v9c0 7.3-5 12.6-12 14.5C9 28.1 4 22.8 4 15.5v-9z" fill="#0E6B63"/><rect x="10" y="12" width="12" height="8" rx="4" fill="#fff"/><path d="M16 12h2a4 4 0 0 1 0 8h-2z" fill="#F2B84B"/></svg>MedGuard Saudi</a>
+  <nav class="nav">${nav.map(([h, l]) => `<a href="#${h}" class="${r === h ? "on" : ""}">${l}</a>`).join("")}</nav>
+  <button class="tbtn" data-act="lang">${t("langBtn")}</button><button class="tbtn" data-act="reset">${t("reset")}</button>`;
+}
+
+/* ---------- home ---------- */
+function vHome() {
+  const m1 = byId("patient_meds", "M1") || { color: "#2563EB", number: 1, symbol: "circle" };
+  const roles = [["patient", t("rPatient"), userName("U1"), t("rPatientD")], ["caregiver", t("rCare"), userName("U2"), t("rCareD")], ["clinic", t("rClinic"), userName("U4"), t("rClinicD")]];
+  return `<section class="hero"><div><h1>MedGuard Saudi</h1><p class="lead">${t("tagline")}</p><p class="small">${t("demoNote")}</p></div>
+  <div class="hero-pic">${boxSVG(byId("drug_catalog", "D01"), m1)}</div></section>
+  <section class="roles">${roles.map(([h, n, who, d]) => `<a class="role" href="#${h}"><h2>${n}</h2><span class="who">${esc(who)}</span><p class="muted">${d}</p></a>`).join("")}</section>`;
+}
+
+/* ---------- patient ---------- */
+function vPatient() {
+  const p = byId("patients", S.patientId);
+  const head = `<div class="pv-head"><div><h1>${t("hello")} ${esc(L(p, "name").split(" ")[0])}</h1><p class="muted">${dateLabel(today())}</p></div></div>`;
+  if (!p.caregiver_consent) return head + `<div class="card assist"><h2>${t("consentQ")}</h2><p class="muted">${esc(userName(p.caregiver_id))}</p><button class="btn big" data-act="consent">${t("consentYes")}</button></div>`;
+  const body = S.pTab === "assistant" ? pAssist() : S.pTab === "reminders" ? pReminders(p) : pToday(p);
+  const sel = db.patients.map(x => `<option value="${x.id}" ${x.id === S.patientId ? "selected" : ""}>${esc(L(x, "name"))}</option>`).join("");
+  return head + tabBar("pTab", [["today", t("todayT")], ["assistant", t("assistant")], ["reminders", t("reminders")]]) + body;
+}
+function doseCard(x) {
+  const d = drugOf(x.m), st = doseState(x), done = st === "taken" || st === "late";
+  const act = done ? `<span class="done-lbl">✓ ${t("taken")} ${esc(timeLabel(x.log.taken_at.slice(11, 16)))}</span>`
+    : `<button class="btn big" data-act="take" data-m="${x.m.id}" data-s="${x.sch}">${t("takeIt")}</button>${st === "overdue" || st === "missed" ? `<span class="warn">${t("overdue")}</span>` : ""}`;
+  return `<article class="dose ${done ? "done" : ""}"><div class="pair"><button class="stk-btn" data-act="openMed" data-m="${x.m.id}" aria-label="${esc(L(d, "brand"))}">${sticker(x.m, "lg")}</button><button class="box-btn" data-act="openMed" data-m="${x.m.id}" tabindex="-1" aria-hidden="true">${boxSVG(d, x.m)}</button></div>
+  <div><h3>${esc(L(d, "brand"))}</h3><p>${timeLabel(x.tm)}${SEP()}${tabsTxt(x.m.dose_tabs)}</p></div><div class="dose-act">${act}</div></article>`;
+}
+function pToday(p) {
+  const ds = dosesToday(p.id);
+  const slots = [["morning", x => mins(x.tm) < 720], ["noon", x => mins(x.tm) >= 720 && mins(x.tm) < 1020], ["evening", x => mins(x.tm) >= 1020]];
+  let h = `<p class="hint">${t("tapHint")}</p>`;
+  slots.forEach(([k, f]) => { const it = ds.filter(f); if (it.length) h += `<section class="slot"><h2>${t(k)}</h2><div class="list">${it.map(doseCard).join("")}</div></section>`; });
+  const prn = medsOf(p.id).filter(m => m.status === "approved" && m.as_needed);
+  if (prn.length) h += `<section class="slot"><h2>${t("prn")}</h2><div class="list">${prn.map(m => {
+    const d = drugOf(m), n = db.dose_logs.filter(l => l.patient_med_id === m.id && l.taken_at && l.taken_at.startsWith(today())).length;
+    return `<article class="dose"><div class="pair"><button class="stk-btn" data-act="openMed" data-m="${m.id}" aria-label="${esc(L(d, "brand"))}">${sticker(m, "lg")}</button><button class="box-btn" data-act="openMed" data-m="${m.id}" tabindex="-1" aria-hidden="true">${boxSVG(d, m)}</button></div><div><h3>${esc(L(d, "brand"))}</h3><p>${t("timesToday")} ${n}</p></div><div class="dose-act"><button class="btn big ghost" data-act="take" data-m="${m.id}" data-s="">${t("tookOne")}</button></div></article>`;
+  }).join("")}</div></section>`;
+  return h;
+}
+function pAssist() {
+  const slot = AGENT_ID ? `<elevenlabs-convai agent-id="${esc(AGENT_ID)}"></elevenlabs-convai>` : `<p class="note">${t("noAgent")}</p>`;
+  return `<div class="card assist"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="var(--soft)"/><circle cx="60" cy="60" r="40" fill="#0E6B63"/><rect x="51" y="34" width="18" height="32" rx="9" fill="#fff"/><path d="M44 58a16 16 0 0 0 32 0M60 74v10" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
+  <h2>${t("askMe")}</h2><p class="muted">${t("assistHint")}</p>${slot}<ul class="ex">${t("ex").map(q => `<li>${esc(q)}</li>`).join("")}</ul><p class="small muted">${t("micNote")}</p></div>`;
+}
+function pReminders(p) {
+  const next = dosesToday(p.id).filter(x => !x.log && doseState(x) !== "overdue");
+  const ap = db.appointments.filter(a => a.patient_id === p.id && a.date.slice(0, 10) >= today()).sort((a, b) => a.date > b.date ? 1 : -1);
+  const low = medsOf(p.id).filter(m => m.status === "approved" && daysLeft(m) !== null && daysLeft(m) <= 7);
+  return `<div class="grid2"><section class="card"><h2>${t("nextDoses")}</h2><div class="list" style="margin-top:12px">${next.length ? next.map(x => `<div class="row">${sticker(x.m, "md")}<b>${esc(L(drugOf(x.m), "brand"))}</b><span class="sp">${timeLabel(x.tm)}</span></div>`).join("") : `<p class="muted">${t("allDone")}</p>`}</div></section>
+  <section class="card"><h2>${t("appts")}</h2><div class="list" style="margin-top:12px">${ap.map(a => `<div><b>${esc(L(a, "type"))}</b><p>${dateLabel(a.date)} · ${timeLabel(a.date.slice(11, 16))}</p><p class="small muted">${t("remind3")}: ${dateLabel(addDays(a.date.slice(0, 10), -3))} · ${t("remindNight")}: ${dateLabel(addDays(a.date.slice(0, 10), -1))}</p></div>`).join("")}</div></section>
+  <section class="card"><h2>${t("refill")}</h2><div class="list" style="margin-top:12px">${low.length ? low.map(m => `<div class="row">${sticker(m, "md")}<b>${esc(L(drugOf(m), "brand"))}</b><span class="sp chip medium">${t("daysLeft")} ${daysLeft(m)} ${t("days")}</span></div>`).join("") : `<p class="muted">${t("noRefill")}</p>`}</div></section></div>`;
+}
+function medSpeech(m) {
+  const d = drugOf(m);
+  if (lang === "ar") {
+    const FEM = { "#2563eb": "الزرقاء", "#dc2626": "الحمراء", "#7c3aed": "البنفسجية", "#ea580c": "البرتقالية", "#ca8a04": "الصفراء", "#16a34a": "الخضراء", "#db2777": "الوردية", "#0d9488": "الفيروزية", "#92400e": "البنية" };
+    const NUM = ["", "واحد", "اثنين", "ثلاثة", "أربعة", "خمسة", "ستة", "سبعة", "ثمانية", "تسعة", "عشرة"];
+    const SYM = { circle: "دائرة", heart: "قلب", moon: "هلال", star: "نجمة", triangle: "مثلث", sun: "شمس", square: "مربع", diamond: "معيّن" };
+    const said = (m.instructions_ar || "") + (m.precautions_ar || "");
+    const dur = m.duration_ar === "مستمر" ? (/وقف/.test(said) ? "وهذا علاج مستمر." : "وهذا علاج مستمر، لا توقفه إلا بكلام الطبيب.") : m.duration_ar ? `ومدته: ${m.duration_ar}.` : "";
+    return `هذي الحبة ${FEM[String(m.color).toLowerCase()] || ""}، رقم ${NUM[m.number] || m.number}، اللي عليها ${SYM[m.symbol] || ""}. اسمها ${d.brand_ar}. ${m.instructions_ar || ""}. ${dur} ${m.precautions_ar ? "وانتبه: " + m.precautions_ar + "." : ""}`;
+  }
+  return `This is the ${colorName(m.color)} tablet, number ${m.number}, with the ${symName(m.symbol)}. It is ${d.brand_en}. ${m.instructions_en || ""}. ${m.duration_en === "Ongoing" ? "It is an ongoing treatment. Do not stop it without your doctor." : ""} ${m.precautions_en ? "Note: " + m.precautions_en + "." : ""}`;
+}
+function pickVoice() {
+  const vs = speechSynthesis.getVoices(), want = lang === "ar" ? "ar" : "en";
+  const ok = vs.filter(v => (v.lang || "").toLowerCase().startsWith(want));
+  const nat = v => /natural|online|neural/i.test(v.name);
+  const pref = lang === "ar" ? ["ar-sa", "ar-ae", "ar-kw", "ar-qa", "ar-bh", "ar-om"] : ["en-us", "en-gb"];
+  const male = v => /hamed|naayf|shakir|fahed|hamdan|moaz|male/i.test(v.name) && !/female/i.test(v.name);
+  if (lang === "ar") { const m1 = ok.find(v => male(v) && nat(v)) || ok.find(male); if (m1) return m1; }
+  for (const p of pref) { const v = ok.find(v => v.lang.toLowerCase() === p && nat(v)); if (v) return v; }
+  return ok.find(nat) || ok.find(v => v.lang.toLowerCase() === pref[0]) || ok[0] || null;
+}
+function speak(text) {
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text.replace(/\s+/g, " ").replace(/\.\s*\./g, "."));
+    u.lang = lang === "ar" ? "ar-SA" : "en-US"; u.rate = .88;
+    const v = pickVoice(); if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+let curAudio = null;
+function stopAudio() { try { if (curAudio) { curAudio.pause(); curAudio = null; } speechSynthesis.cancel(); } catch (e) {} }
+function playMed(m) {
+  stopAudio();
+  if (lang === "ar" && VOICE[m.id]) { try { curAudio = new Audio(VOICE[m.id]); curAudio.play().catch(() => speak(medSpeech(m))); return; } catch (e) {} }
+  speak(medSpeech(m));
+}
+function openMed(mid, autoplay) {
+  const m = byId("patient_meds", mid), d = drugOf(m);
+  openModal(`<div class="row">${sticker(m, "lg")}<div><h2>${esc(L(d, "brand"))} <bdi dir="ltr">${esc(d.strength)}</bdi></h2><p class="muted">${esc(colorName(m.color))} · ${t("num")} ${esc(m.number)} · ${esc(symName(m.symbol))}</p></div></div>
+  <div style="display:grid;place-items:center">${boxSVG(d, m)}</div>
+  <dl><dt>${t("instructions")}</dt><dd>${esc(L(m, "instructions"))}</dd><dt>${t("duration")}</dt><dd>${esc(L(m, "duration") || t("ongoing"))}</dd>${L(m, "precautions") ? `<dt>${t("precautions")}</dt><dd>${esc(L(m, "precautions"))}</dd>` : ""}<dt>${t("ingredient")}</dt><dd>${esc(ingName(d.active_ingredient))}</dd></dl>
+  <div class="row"><button class="btn big" data-act="speak" data-m="${m.id}"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>${t("listen")}</button>
+  <button class="btn ghost" data-act="share" data-m="${m.id}">${t("share")}</button><button class="btn ghost sp" data-act="close">${t("close")}</button></div>`);
+  if (autoplay) playMed(m);
+}
+function openShare(mid, sent) {
+  const m = byId("patient_meds", mid), d = drugOf(m), p = byId("patients", m.patient_id);
+  openModal(`<h2>${t("shareTitle")}</h2><p>${t("sendTo")}: <b>${esc(userName(p.caregiver_id))}</b></p>
+  <div class="bubble"><div style="width:180px">${boxSVG(d, m)}</div><div class="voice"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>${t("voiceNote")} ${esc(L(d, "brand"))} · 0:18</div></div>
+  <p class="small muted">${t("simNote")}</p>
+  <div class="row">${sent ? `<span class="chip ok">✓ ${t("sent")}</span>` : `<button class="btn" data-act="send-share" data-m="${m.id}">${t("sendBtn")}</button>`}<button class="btn ghost sp" data-act="close">${t("close")}</button></div>`);
+}
+
+/* ---------- caregiver ---------- */
+function vCare() {
+  const u = byId("users", "U2"), p = byId("patients", u.patient_ids[0]);
+  const tabs = [["home", t("cHome")], ["add", t("cAdd")], ["profile", t("cProfile")], ["log", t("cLog")], ["appts", t("cAppts")], ["send", t("cSend")]];
+  const views = { home: cHome, add: cAdd, profile: cProfile, log: cLog, appts: cAppts, send: cSend };
+  return `<div class="row"><div><h1>${t("careFor")} ${esc(L(p, "name"))}</h1><p class="muted">${esc(L(u, "name"))} · ${esc(u.relation_ar && lang === "ar" ? u.relation_ar : "")} <span class="chip ok">✓ ${t("consented")}</span></p></div></div>` +
+    tabBar("cTab", tabs) + (views[S.cTab] || cHome)(p);
+}
+function cHome(p) {
+  const ds = dosesToday(p.id), due = ds.filter(x => mins(x.tm) <= mins(nowHM()));
+  const ok = due.filter(x => x.log && x.log.status !== "missed").length, pct = due.length ? Math.round(ok * 100 / due.length) : 100;
+  const ids = medsOf(p.id).map(m => m.id), from = addDays(today(), -3);
+  const missed = db.dose_logs.filter(l => ids.includes(l.patient_med_id) && l.status === "missed" && l.scheduled_at >= from).length + ds.filter(x => doseState(x) === "overdue").length;
+  const al = alertsOf(p.id).filter(a => a.status === "new");
+  const notes = medsOf(p.id).filter(m => m.status === "rejected" && m.pharmacist_note);
+  const act = db.dose_logs.filter(l => ids.includes(l.patient_med_id) && l.taken_at).sort((a, b) => b.taken_at > a.taken_at ? 1 : -1).slice(0, 5);
+  return `<div class="tiles"><div class="tile"><span class="muted small">${t("adherence")}</span><div class="v">${pct}%</div><div class="bar"><i style="width:${pct}%"></i></div></div>
+  <div class="tile"><span class="muted small">${t("missed3")}</span><div class="v">${missed}</div></div>
+  <div class="tile"><span class="muted small">${t("medsCount")}</span><div class="v">${medsOf(p.id).filter(m => m.status === "approved").length}</div></div>
+  <div class="tile"><span class="muted small">${t("pendingCount")}</span><div class="v">${medsOf(p.id).filter(m => m.status === "pending_review").length}</div></div></div>
+  <div class="grid2" style="margin-top:16px"><section class="card"><h2>${t("alertsFor")}</h2><div class="list" style="margin-top:12px">${al.length ? al.map(a => alertCard(a)).join("") : `<p class="muted">${t("noAlerts")}</p>`}</div>
+  ${notes.length ? `<h3 style="margin-top:16px">${t("pharmNotes")}</h3>${notes.map(m => `<p style="margin-top:6px"><b>${esc(L(drugOf(m), "brand"))}:</b> ${esc(m.pharmacist_note)}</p>`).join("")}` : ""}</section>
+  <section class="card"><h2>${t("activity")}</h2><div class="list" style="margin-top:12px">${act.map(l => { const m = byId("patient_meds", l.patient_med_id); return `<div class="row">${sticker(m, "sm")}<span>${esc(L(drugOf(m), "brand"))}</span><span class="sp muted small">${dateLabel(l.taken_at)} · ${timeLabel(l.taken_at.slice(11, 16))}</span></div>`; }).join("") || `<p class="muted">${t("noLogs")}</p>`}</div></section></div>`;
+}
+function cAdd(p) {
+  const active = medsOf(p.id).filter(m => m.status !== "rejected").map(m => m.drug_id);
+  const samples = db.drug_catalog.filter(d => !active.includes(d.id));
+  let h = `<section class="card"><h2>${t("step1")}</h2><p class="muted small" style="margin:8px 0">${t("pickSample")}</p>
+  <div class="samples">${samples.map(d => `<button class="sample ${S.scan && S.scan.drugId === d.id && !S.scan.img ? "on" : ""}" data-act="scan" data-d="${d.id}">${boxSVG(d)}<span>${esc(L(d, "brand"))}</span></button>`).join("")}
+  <label class="upload"><input type="file" accept="image/*" id="up">${t("upload")}</label></div></section>`;
+  if (S.scan) {
+    const d = byId("drug_catalog", S.scan.drugId);
+    const pic = S.scan.img ? `<img src="${S.scan.img}" alt="">` : boxSVG(d);
+    h += `<section class="card" style="margin-top:16px"><h2>${t("step2")}</h2><div class="row" style="align-items:flex-start;margin-top:12px"><div class="scan ${S.scan.phase === "scanning" ? "go" : ""}" style="width:220px">${pic}</div><div style="flex:1 1 260px">`;
+    if (S.scan.phase === "scanning") h += `<p><b>${t("scanning")}</b></p>`;
+    else {
+      const dupe = medsOf(p.id).filter(m => m.status !== "rejected" && drugOf(m).active_ingredient === d.active_ingredient);
+      h += `<table><tr><th>${t("brand")}</th><td><b>${esc(L(d, "brand"))}</b></td></tr><tr><th>${t("strength")}</th><td><bdi dir="ltr">${esc(d.strength)}</bdi></td></tr><tr><th>${t("ingredient")}</th><td>${esc(ingName(d.active_ingredient))}</td></tr><tr><th>${t("confidence")}</th><td>96%</td></tr></table>
+      ${dupe.length ? `<p class="chip high" style="margin-top:10px;white-space:normal">${t("dupNote")} ${dupe.map(m => esc(L(drugOf(m), "brand"))).join("، ")}</p>` : ""}
+      <label class="field" style="margin-top:12px">${t("changeMatch")}<select id="match">${db.drug_catalog.map(x => `<option value="${x.id}" ${x.id === d.id ? "selected" : ""}>${esc(L(x, "brand"))} \u2066${esc(x.strength)}\u2069</option>`).join("")}</select></label>`;
+    }
+    h += `</div></div></section>`;
+    if (S.scan.phase === "done") {
+      const def = /مكمل/.test(d.form_ar || "") ? "supplement" : "otc";
+      h += `<section class="card" style="margin-top:16px"><h2>${t("step3")}</h2><div class="grid2" style="margin-top:12px"><label class="field">${t("source")}<select id="src">${["otc", "supplement", "prescription"].map(s => `<option value="${s}" ${s === def ? "selected" : ""}>${t(s)}</option>`).join("")}</select></label>
+      <label class="field">${t("qty")}<input id="qty" type="number" min="1" value="20"></label></div>
+      <label class="check"><input type="checkbox" id="okmatch"> ${t("confirmMatch")}</label><p class="err" id="er-add"></p>
+      <button class="btn" data-act="add-med">${t("addBtn")}</button></section>`;
+    }
+  }
+  return h;
+}
+function cProfile(p) {
+  return `<div class="list">${medsOf(p.id).map(m => {
+    const d = drugOf(m), dl = daysLeft(m);
+    const count = S.countFor === m.id ? `<span class="row"><input id="cnt" type="number" min="0" style="width:100px;min-height:44px;border-radius:10px;border:1px solid var(--line);padding:6px 10px;background:var(--bg)" aria-label="${t("countBtn")}"><button class="btn" data-act="count-save" data-m="${m.id}">${t("countSave")}</button></span>` : `<button class="btn ghost" data-act="count-open" data-m="${m.id}">${t("countBtn")}</button>`;
+    return `<article class="card"><div class="row">${sticker(m, "md")}<div><h3>${esc(L(d, "brand"))} <bdi dir="ltr">${esc(d.strength)}</bdi></h3><p class="muted small">${esc(ingName(d.active_ingredient))} · ${esc(t(m.source))}</p></div><span class="sp">${statusChip(m.status)}</span></div>
+    <div class="facts" style="margin-top:10px"><span>${t("colDose")}: <b>${m.status === "approved" ? `${tabsTxt(m.dose_tabs)}${SEP()}${schedTxt(m)}` : "—"}</b></span><span>${t("remaining")}: <b>${esc(m.qty_remaining_est)}</b></span>${m.last_actual_count != null ? `<span>${t("lastCount")}: <b>${esc(m.last_actual_count)}</b></span>` : ""}${dl !== null && m.status === "approved" ? `<span>${t("endDate")}: <b>${dateLabel(addDays(today(), dl))}</b></span>` : ""}</div>
+    ${m.status === "approved" && L(m, "instructions") ? `<p style="margin-top:8px">${esc(L(m, "instructions"))}</p>` : ""}${m.status === "rejected" && m.pharmacist_note ? `<p style="margin-top:8px"><b>${t("pharmNotes")}:</b> ${esc(m.pharmacist_note)}</p>` : ""}
+    ${m.status === "approved" ? `<div style="margin-top:10px">${count}</div>` : ""}</article>`;
+  }).join("")}</div>`;
+}
+function cLog(p) {
+  const ids = medsOf(p.id).map(m => m.id), rows = [];
+  for (let i = 0; i < 4; i++) {
+    const d = addDays(today(), -i);
+    db.dose_logs.filter(l => ids.includes(l.patient_med_id) && (l.scheduled_at || "").startsWith(d)).forEach(l => rows.push({ d, tm: l.scheduled_at.slice(11, 16), m: byId("patient_meds", l.patient_med_id), st: l.status, by: l.recorded_by }));
+    if (i === 0) dosesToday(p.id).filter(x => !x.log && doseState(x) === "overdue").forEach(x => rows.push({ d, tm: x.tm, m: x.m, st: "none", by: "" }));
+  }
+  rows.sort((a, b) => a.d === b.d ? (b.tm > a.tm ? 1 : -1) : (b.d > a.d ? 1 : -1));
+  const lab = s => s === "taken" ? `<span class="chip ok">${t("taken")}</span>` : s === "late" ? `<span class="chip medium">${t("late")}</span>` : s === "missed" ? `<span class="chip high">${t("missedLbl")}</span>` : `<span class="chip gray">${t("notLogged")}</span>`;
+  return `<div class="card scroll"><table class="stack"><thead><tr><th>${t("day")}</th><th>${t("time")}</th><th>${t("med")}</th><th>${t("stat")}</th><th>${t("by")}</th></tr></thead><tbody>${rows.map(r => `<tr><td>${dateLabel(r.d)}</td><td>${timeLabel(r.tm)}</td><td><span class="row">${sticker(r.m, "sm")}${esc(L(drugOf(r.m), "brand"))}</span></td><td>${lab(r.st)}</td><td>${r.by ? byLabel(r.by) : ""}</td></tr>`).join("")}</tbody></table></div>`;
+}
+function cAppts(p) {
+  const ap = db.appointments.filter(a => a.patient_id === p.id).sort((a, b) => a.date > b.date ? 1 : -1);
+  const ch = db.plan_changes.filter(c => c.patient_id === p.id).sort((a, b) => b.date > a.date ? 1 : -1);
+  return `<div class="grid2"><section class="card"><h2>${t("appts")}</h2><div class="list" style="margin-top:12px">${ap.map(a => `<div><b>${esc(L(a, "type"))}</b> <span class="muted">· ${esc(a.place_ar && lang === "ar" ? a.place_ar : "")}</span><p>${dateLabel(a.date)} · ${timeLabel(a.date.slice(11, 16))}</p><p class="small muted">${t("remind3")} · ${t("remindNight")}</p></div>`).join("")}</div></section>
+  <section class="card"><h2>${t("planChanges")}</h2><div class="list" style="margin-top:12px">${ch.map(c => `<div><b>${esc(L(c, "change"))}</b><p class="small muted">${dateLabel(c.date)} · ${esc(userName(c.by))}</p></div>`).join("")}</div></section></div>`;
+}
+function cSend(p) {
+  const rv = db.reviews.filter(r => r.patient_id === p.id).sort((a, b) => b.requested_at > a.requested_at ? 1 : -1);
+  const pend = rv.find(r => r.status === "pending"), done = rv.find(r => r.status === "done");
+  const al = alertsOf(p.id).filter(a => a.status === "new");
+  return `<section class="card"><h2>${t("sendSummary")}</h2><div class="facts" style="margin:12px 0"><span>${t("medsCount")}: <b>${medsOf(p.id).filter(m => m.status === "approved").length}</b></span><span>${t("pendingCount")}: <b>${medsOf(p.id).filter(m => m.status === "pending_review").length}</b></span><span>${t("alertsFor")}: <b>${al.length}</b></span></div>
+  ${pend ? `<p class="chip medium">${t("reviewPending")}</p>` : `<button class="btn" data-act="send-review">${t("sendRev")}</button>`}
+  ${done ? `<p class="small muted" style="margin-top:12px">${t("reviewDone")}: ${dateLabel(done.requested_at)} · ${esc(userName(done.reviewer))}</p>` : ""}</section>`;
+}
+
+/* ---------- clinic ---------- */
+function alertCard(a, withAck) {
+  const meds = (a.med_ids || []).map(id => byId("patient_meds", id)).filter(Boolean);
+  return `<div class="alert ${a.status !== "new" ? "done" : ""}"><div class="row">${sevChip(a.severity)}<b>${t("type_" + a.type)}</b><span class="sp small muted">${dateLabel(a.created_at)}</span></div><p>${esc(L(a, "message"))}</p>
+  <div class="row">${meds.map(m => `<span class="row" style="gap:6px">${sticker(m, "sm")}<span class="small">${esc(L(drugOf(m), "brand"))}</span></span>`).join("")}
+  ${withAck ? (a.status === "new" ? `<button class="btn ghost sp" data-act="ack" data-a="${a.id}">${t("ackBtn")}</button>` : `<span class="chip gray sp">${t("acked")}</span>`) : ""}</div></div>`;
+}
+function vClinic() {
+  const list = db.patients.map(p => { const al = alertsOf(p.id).filter(a => a.status === "new"); return { p, al, h: al.filter(a => a.severity === "high").length, pend: medsOf(p.id).filter(m => m.status === "pending_review").length, rq: db.reviews.some(r => r.patient_id === p.id && r.status === "pending") }; })
+    .sort((a, b) => b.h - a.h || b.al.length - a.al.length);
+  const p = byId("patients", S.kPatient);
+  const cnt = s => list.find(x => x.p.id === p.id).al.filter(a => a.severity === s).length;
+  const pend = medsOf(p.id).filter(m => m.status === "pending_review").length;
+  const views = { profile: kProfile, alerts: kAlerts, check: kCheck, approve: kApprove };
+  return `<div class="row" style="margin-bottom:16px"><div><h1>${t("rClinic")}</h1><p class="muted">${esc(userName("U4"))} · ${t("systemNote")}</p></div></div>
+  <div class="clin"><aside class="list" aria-label="${t("patients")}">${list.map(x => `<button class="pt ${x.p.id === p.id ? "on" : ""}" data-act="kpt" data-p="${x.p.id}"><b>${esc(L(x.p, "name"))}</b><span class="small muted">${x.p.age} ${t("years")} · ${esc((L(x.p, "conditions") || []).slice(0, 2).join("، "))}</span>
+  <span class="row" style="gap:6px">${["high", "medium", "low"].map(s => { const n = x.al.filter(a => a.severity === s).length; return n ? `<span class="chip ${s}">${n} ${t("sev_" + s)}</span>` : ""; }).join("")}${x.pend ? `<span class="chip">${x.pend} ${t("pendingCount")}</span>` : ""}${x.rq ? `<span class="chip ok">${t("reviewReq")}</span>` : ""}</span></button>`).join("")}</aside>
+  <section><div class="card"><h2>${esc(L(p, "name"))}</h2><div class="facts" style="margin-top:8px"><span><b>${p.age}</b> ${t("years")} · ${t(p.gender)}</span><span>${t("egfr")}: <b>eGFR ${p.egfr}</b></span><span>${t("allergies")}: <b>${esc((L(p, "allergies") || []).join("، "))}</b></span><span>${t("caregiver")}: <b>${esc(userName(p.caregiver_id))}</b></span></div><p class="small" style="margin-top:6px">${esc((L(p, "conditions") || []).join(" · "))}</p></div>
+  ${tabBar("kTab", [["profile", t("profile")], ["alerts", `${t("alertsT")} (${cnt("high") + cnt("medium") + cnt("low")})`], ["check", t("checklist")], ["approve", `${t("approve")} (${pend})`]])}
+  ${(views[S.kTab] || kProfile)(p)}</section></div>`;
+}
+function kProfile(p) {
+  const ms = medsOf(p.id).filter(m => m.status !== "rejected");
+  const ingCount = {}; ms.forEach(m => { const i = drugOf(m).active_ingredient; ingCount[i] = (ingCount[i] || 0) + 1; });
+  return `<div class="card scroll"><table class="stack"><thead><tr><th>${t("colSticker")}</th><th>${t("colBrand")}</th><th>${t("colIng")}</th><th>${t("colStrength")}</th><th>${t("colDose")}</th><th>${t("colSource")}</th><th>${t("colBy")}</th><th>${t("colStatus")}</th></tr></thead><tbody>
+  ${ms.map(m => { const d = drugOf(m), dup = ingCount[d.active_ingredient] > 1; return `<tr><td>${sticker(m, "sm")}</td><td><b>${esc(L(d, "brand"))}</b></td><td>${esc(ingName(d.active_ingredient))} ${dup ? `<span class="chip high">${t("dup")}</span>` : ""}</td><td><bdi dir="ltr">${esc(d.strength)}</bdi></td><td>${m.status === "approved" ? `${tabsTxt(m.dose_tabs)}${SEP()}${schedTxt(m)}` : "—"}</td><td>${t(m.source)}</td><td>${esc(userName(m.added_by))}</td><td>${statusChip(m.status)}</td></tr>`; }).join("")}</tbody></table></div>`;
+}
+function kAlerts(p) { const al = alertsOf(p.id); return `<div class="list">${al.length ? al.map(a => alertCard(a, true)).join("") : `<p class="muted">${t("noAlerts")}</p>`}</div>`; }
+function kCheck(p) {
+  const last = db.reviews.filter(r => r.patient_id === p.id && r.status === "done").sort((a, b) => b.requested_at > a.requested_at ? 1 : -1)[0];
+  const ck = (last && last.checklist) || {};
+  const eld = medsOf(p.id).filter(m => m.status !== "rejected" && drugOf(m).elderly_note_ar).map(m => L(drugOf(m), "brand"));
+  const items = [["dose", t("ck_dose"), ""], ["duration", t("ck_duration"), ""], ["kidney_liver", t("ck_kidney"), `eGFR ${p.egfr}`], ["elderly_fit", t("ck_elderly"), `${p.age} ${t("years")}${eld.length ? " · " + eld.join("، ") : ""}`]];
+  return `<section class="card">${items.map(([k, l, c]) => `<label class="check"><input type="checkbox" id="ck-${k}" ${ck[k] ? "checked" : ""}><span>${l}${c ? `<br><span class="small muted">${esc(c)}</span>` : ""}</span></label>`).join("")}
+  <label class="field" style="margin-top:8px">${t("notes")}<textarea id="ck-notes" rows="3">${esc(last && last.notes_ar || "")}</textarea></label><button class="btn" style="margin-top:12px" data-act="save-check">${t("saveCheck")}</button></section>`;
+}
+function kApprove(p) {
+  const pend = medsOf(p.id).filter(m => m.status === "pending_review");
+  if (!pend.length) return `<p class="muted card">${t("noPending")}</p>`;
+  const used = medsOf(p.id).filter(m => m.status === "approved");
+  const freeC = PALETTE.find(c => !used.some(m => (m.color || "").toLowerCase() === c[0].toLowerCase())) || PALETTE[0];
+  const freeS = Object.keys(SYMS).find(s => !used.some(m => m.symbol === s)) || "circle";
+  const nextN = Math.max(0, ...used.map(m => m.number || 0)) + 1;
+  const TIMES = ["07:00", "08:00", "13:00", "20:00", "21:00"];
+  return `<div class="list">${pend.map(m => {
+    const d = drugOf(m), rel = alertsOf(p.id).filter(a => (a.med_ids || []).includes(m.id));
+    return `<article class="card"><div class="row" style="align-items:flex-start"><div style="width:170px">${boxSVG(d)}</div><div style="flex:1 1 240px"><h3>${esc(L(d, "brand"))} <bdi dir="ltr">${esc(d.strength)}</bdi></h3><p class="muted">${esc(ingName(d.active_ingredient))} · ${t(m.source)} · ${esc(userName(m.added_by))}</p>
+    ${rel.length ? `<p style="margin-top:8px"><b>${t("related")}:</b></p><div class="list" style="margin-top:6px">${rel.map(a => `<div class="row">${sevChip(a.severity)}<span class="small">${esc(L(a, "message"))}</span></div>`).join("")}</div>` : ""}</div></div>
+    <div class="grid2" style="margin-top:14px"><fieldset class="field" style="border:0;padding:0;margin:0"><legend>${t("times")}</legend><div class="row">${TIMES.map(x => `<label class="check" style="padding:4px 0"><input type="checkbox" id="tm-${m.id}-${x.replace(":", "")}"> ${timeLabel(x)}</label>`).join("")}<label class="check" style="padding:4px 0"><input type="checkbox" id="tm-${m.id}-prn"> ${t("asNeeded")}</label></div></fieldset>
+    <div class="row"><label class="field">${t("color")}<select id="co-${m.id}">${PALETTE.map(c => `<option value="${c[0]}" ${c === freeC ? "selected" : ""}>${lang === "ar" ? c[1] : c[2]}</option>`).join("")}</select></label>
+    <label class="field">${t("number")}<input id="nu-${m.id}" type="number" min="1" value="${nextN}" style="width:90px"></label>
+    <label class="field">${t("symbol")}<select id="sy-${m.id}">${Object.keys(SYMS).map(s => `<option value="${s}" ${s === freeS ? "selected" : ""}>${esc(SYMS[s][lang === "ar" ? 0 : 1])}</option>`).join("")}</select></label></div>
+    <label class="field">${t("insAr")}<textarea id="ia-${m.id}" rows="2"></textarea></label><label class="field">${t("insEn")}<textarea id="ie-${m.id}" rows="2" dir="ltr"></textarea></label>
+    <label class="field">${t("durAr")}<input id="du-${m.id}"></label><label class="field">${t("precAr")}<input id="pr-${m.id}"></label>
+    <label class="field">${t("rejectNote")}<textarea id="no-${m.id}" rows="2"></textarea></label></div>
+    <p class="err" id="er-${m.id}" style="margin-top:8px"></p>
+    <div class="row" style="margin-top:14px"><button class="btn" data-act="approve" data-m="${m.id}">${t("approveBtn")}</button><button class="btn ghost" data-act="reject" data-m="${m.id}">${t("rejectBtn")}</button></div></article>`;
+  }).join("")}</div>`;
+}
+const val = id => { const el = document.getElementById(id); return el ? el.value.trim() : ""; };
+const chk = id => { const el = document.getElementById(id); return !!(el && el.checked); };
+function showErr(k, msg) { const el = document.getElementById("er-" + k); if (el) { el.textContent = msg; el.scrollIntoView({ block: "center" }); } }
+function resolveRelated(m) { db.alerts.forEach(a => { if (a.status === "new" && (a.med_ids || []).includes(m.id)) { a.status = "reviewed"; a.reviewed_by = "U4"; } }); }
+function approve(mid) {
+  const m = byId("patient_meds", mid), d = drugOf(m);
+  const times = ["07:00", "08:00", "13:00", "20:00", "21:00"].filter(x => chk(`tm-${mid}-${x.replace(":", "")}`)), prn = chk(`tm-${mid}-prn`);
+  const ia = val("ia-" + mid);
+  if (!times.length && !prn) return showErr(mid, t("chooseTime"));
+  if (!ia) return showErr(mid, t("insAr"));
+  Object.assign(m, { status: "approved", times, as_needed: !times.length, dose_tabs: m.dose_tabs || 1, color: val("co-" + mid), number: Number(val("nu-" + mid)) || 1, symbol: val("sy-" + mid),
+    instructions_ar: ia, instructions_en: val("ie-" + mid) || ia, duration_ar: val("du-" + mid) || "", duration_en: val("du-" + mid) || "", precautions_ar: val("pr-" + mid), precautions_en: val("pr-" + mid), approved_by: "U4" });
+  resolveRelated(m); delete S.err[mid];
+  db.plan_changes.push({ id: uid("PC"), patient_id: m.patient_id, patient_med_id: m.id, date: today(), by: "U4", change_ar: `اعتماد ${d.brand_ar}`, change_en: `${d.brand_en} approved` });
+  save(); toast(t("approvedMsg")); render();
+}
+function reject(mid) {
+  const m = byId("patient_meds", mid), d = drugOf(m), note = val("no-" + mid);
+  if (!note) return showErr(mid, t("needNote"));
+  Object.assign(m, { status: "rejected", pharmacist_note: note }); resolveRelated(m); delete S.err[mid];
+  db.plan_changes.push({ id: uid("PC"), patient_id: m.patient_id, patient_med_id: m.id, date: today(), by: "U4", change_ar: `لم يُعتمد ${d.brand_ar}: ${note}`, change_en: `${d.brand_en} not approved: ${note}` });
+  save(); toast(t("rejectedMsg")); render();
+}
+
+/* ---------- render + events ---------- */
+let elLoaded = false;
+function render() {
+  document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  const r = route(); renderTop(r);
+  const app = document.getElementById("app"); app.className = "view-" + r;
+  app.innerHTML = r === "patient" ? vPatient() : r === "caregiver" ? vCare() : r === "clinic" ? vClinic() : vHome();
+  if (r === "patient" && S.pTab === "assistant" && AGENT_ID && !elLoaded) { const s = document.createElement("script"); s.src = "https://unpkg.com/@elevenlabs/convai-widget-embed"; s.async = true; document.body.appendChild(s); elLoaded = true; }
+  const up = document.getElementById("up");
+  if (up) up.addEventListener("change", () => { const f = up.files && up.files[0]; if (!f) return; startScan("D06", URL.createObjectURL(f)); });
+}
+function startScan(drugId, img) { S.scan = { drugId, img: img || null, phase: "scanning" }; S.err = {}; render(); setTimeout(() => { if (S.scan) { S.scan.phase = "done"; render(); } }, 1500); }
+function onRemote() {
+  const before = { logs: db.dose_logs.length, alerts: db.alerts.length }; db = load();
+  const r = route();
+  if (db.dose_logs.length > before.logs && r === "caregiver") { const l = db.dose_logs[db.dose_logs.length - 1], m = byId("patient_meds", l.patient_med_id); if (m) toast(`${L(byId("patients", m.patient_id), "name")} ${t("justTook")} ${L(drugOf(m), "brand")}`); }
+  if (db.alerts.length > before.alerts && r === "clinic") toast(t("newAlerts"));
+  render();
+}
+try { bc = new BroadcastChannel("medguard"); bc.onmessage = onRemote; } catch (e) {}
+window.addEventListener("storage", e => { if (e.key === KEY && !bc) onRemote(); });
+window.addEventListener("hashchange", () => { window.scrollTo(0, 0); render(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !modal.hidden) closeModal(); });
+modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
+document.addEventListener("change", e => {
+  if (e.target.id === "psel") { S.patientId = e.target.value; render(); }
+  if (e.target.id === "match" && S.scan) { S.scan.drugId = e.target.value; render(); }
+});
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const a = b.dataset.act, mid = b.dataset.m;
+  if (a === "tab") { S[b.dataset.k] = b.dataset.v; if (b.dataset.k === "cTab") S.scan = null; render(); }
+  else if (a === "lang") { lang = lang === "ar" ? "en" : "ar"; try { localStorage.setItem("mg_lang", lang); } catch (x) {} render(); }
+  else if (a === "reset") openModal(`<h2>${t("reset")}</h2><p>${t("resetQ")}</p><div class="row"><button class="btn danger" data-act="reset-yes">${t("resetYes")}</button><button class="btn ghost" data-act="close">${t("cancel")}</button></div>`);
+  else if (a === "reset-yes") { db = freshSeed(); S.scan = null; S.err = {}; save(); closeModal(); toast(t("resetDone")); render(); }
+  else if (a === "close") closeModal();
+  else if (a === "take") logDose(mid, b.dataset.s || null);
+  else if (a === "openMed") openMed(mid, true);
+  else if (a === "speak") playMed(byId("patient_meds", mid));
+  else if (a === "share") openShare(mid, false);
+  else if (a === "send-share") { db.whatsapp_shares.push({ id: uid("W"), patient_med_id: mid, to: byId("patients", byId("patient_meds", mid).patient_id).caregiver_id, at: nowISO() }); save(); openShare(mid, true); }
+  else if (a === "consent") { const p = byId("patients", S.patientId); p.caregiver_consent = true; p.consent_date = today(); save(); render(); }
+  else if (a === "scan") startScan(b.dataset.d);
+  else if (a === "add-med") {
+    if (!chk("okmatch")) return showErr("add", t("confirmMatch"));
+    const pid = byId("users", "U2").patient_ids[0], q = Number(val("qty")) || 20;
+    const m = { id: uid("M"), patient_id: pid, drug_id: S.scan.drugId, dose_tabs: 1, times: [], as_needed: true, color: null, number: null, symbol: null, status: "pending_review", source: val("src") || "otc", qty_start: q, start_date: today(), qty_remaining_est: q, last_actual_count: null, instructions_ar: null, instructions_en: null, added_by: "U2", approved_by: null };
+    db.patient_meds.push(m); const n = detect(m); S.scan = null; S.err = {}; S.cTab = "profile"; save(); toast(n ? t("addedAlerts") : t("added")); render();
+  }
+  else if (a === "count-open") { S.countFor = mid; render(); const c = document.getElementById("cnt"); c && c.focus(); }
+  else if (a === "count-save") { const v = Number(val("cnt")); if (val("cnt") !== "" && v >= 0) recordCount(mid, v); }
+  else if (a === "send-review") { const pid = byId("users", "U2").patient_ids[0]; db.reviews.push({ id: uid("R"), patient_id: pid, requested_by: "U2", requested_at: nowISO(), reviewer: "U4", status: "pending" }); save(); toast(t("reviewSent")); render(); }
+  else if (a === "kpt") { S.kPatient = b.dataset.p; render(); }
+  else if (a === "ack") { const al = byId("alerts", b.dataset.a); al.status = "reviewed"; al.reviewed_by = "U4"; save(); render(); }
+  else if (a === "save-check") {
+    const p = byId("patients", S.kPatient), ck = { dose: chk("ck-dose"), duration: chk("ck-duration"), kidney_liver: chk("ck-kidney_liver"), elderly_fit: chk("ck-elderly_fit") };
+    const pend = db.reviews.find(r => r.patient_id === p.id && r.status === "pending");
+    if (pend) Object.assign(pend, { status: "done", checklist: ck, notes_ar: val("ck-notes") });
+    else db.reviews.push({ id: uid("R"), patient_id: p.id, requested_by: "U4", requested_at: nowISO(), reviewer: "U4", status: "done", checklist: ck, notes_ar: val("ck-notes") });
+    save(); toast(t("checkSaved")); render();
+  }
+  else if (a === "approve") approve(mid);
+  else if (a === "reject") reject(mid);
+});
+try { speechSynthesis.getVoices(); } catch (e) {}
+render();
+}
