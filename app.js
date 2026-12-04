@@ -508,8 +508,10 @@ function cLog(p) {
 function cAppts(p) {
   const ap = db.appointments.filter(a => a.patient_id === p.id).sort((a, b) => a.date > b.date ? 1 : -1);
   const ch = db.plan_changes.filter(c => c.patient_id === p.id).sort((a, b) => b.date > a.date ? 1 : -1);
-  return `<div class="grid2"><section class="card"><h2>${t("appts")}</h2><div class="list" style="margin-top:12px">${ap.map(careApptCard).join("")}· ${esc(a.place_ar && lang === "ar" ? a.place_ar : "")}</span><p>${dateLabel(a.date)} · ${timeLabel(a.date.slice(11, 16))}</p><p class="small muted">${t("remind3")} · ${t("remindNight")}</p></div>`.join("")}</div></section>
-  <section class="card"><h2>${t("planChanges")}</h2><div class="list" style="margin-top:12px">${ch.map(c => `<div><b>${esc(L(c, "change"))}</b><p class="small muted">${dateLabel(c.date)} · ${esc(userName(c.by))}</p></div>`).join("")}</div></section></div>`;
+  const chHtml = ch.map(c => `<div><b>${esc(L(c, "change"))}</b><p class="small muted">${dateLabel(c.date)} · ${esc(userName(c.by))}</p></div>`).join("");
+  return `<div class="grid2">
+  <section class="card"><h2>${t("appts")}</h2><div class="list" style="margin-top:12px">${ap.map(careApptCard).join("")}</div></section>
+  <section class="card"><h2>${t("planChanges")}</h2><div class="list" style="margin-top:12px">${chHtml}</div></section></div>`;
 }
 function cSend(p) {
   const rv = db.reviews.filter(r => r.patient_id === p.id).sort((a, b) => b.requested_at > a.requested_at ? 1 : -1);
