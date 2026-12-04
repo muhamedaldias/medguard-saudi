@@ -74,7 +74,10 @@ ar: {
   insAr: "التعليمات بالعربية", insEn: "Instructions (English)", durAr: "مدة العلاج", precAr: "الاحتياطات", rejectNote: "ملاحظة للمرافق (مطلوبة عند عدم الاعتماد)",
   approveBtn: "اعتماد وإظهار للمريض", rejectBtn: "عدم الاعتماد", approvedMsg: "اعتُمد الدواء وظهر للمريض والمرافق", rejectedMsg: "أُرسلت الملاحظة إلى المرافق", needNote: "يرجى كتابة ملاحظة للمرافق أولًا",
   noPending: "لا توجد أدوية بانتظار الاعتماد", years: "سنة", egfr: "وظائف الكلى", allergies: "الحساسية", caregiver: "المرافق", related: "التنبيهات المرتبطة", chooseTime: "يرجى اختيار وقت الجرعة أو «عند الحاجة»",
-  systemNote: "النظام يرفع التنبيهات فقط، والقرار للمختص.", ongoing: "مستمر", reviewDoneBy: "راجعه", male: "ذكر", female: "أنثى", dosesUnit: "جرعة"
+  systemNote: "النظام يرفع التنبيهات فقط، والقرار للمختص.", ongoing: "مستمر", reviewDoneBy: "راجعه", male: "ذكر", female: "أنثى", dosesUnit: "جرعة",
+  prnToday: "اليوم", prnOf: "من", limitReached: "بلغتَ الحد اليومي المحدد من الطبيب لهذا الدواء", limitNote: "راجع الصيدلي أو الطبيب قبل تناول المزيد", nextIn: "يمكن تسجيل جرعة أخرى بعد", hours: "ساعة", minutes: "دقيقة",
+  prnLimitTitle: "حد «عند الحاجة» اليومي", maxDaily: "الحد الأقصى اليومي (عدد الجرعات)", minInterval: "أقل فاصل بين الجرعات (ساعات)", enforcement: "عند بلوغ الحد", enfBlock: "منع تسجيل جرعة إضافية", enfWarn: "السماح مع تحذير",
+  needLimit: "حدّد الحد الأقصى اليومي (جرعة واحدة على الأقل)", blockWarnT: "تجاوز الحد اليومي", blockWarnQ: "هذه الجرعة تتجاوز الحد اليومي أو الفاصل الزمني الذي حدده الطبيب. هل تريد تسجيلها مع تسجيل تحذير للصيدلي؟", forceTake: "تسجيل مع تحذير"
 },
 en: {
   tagline: "One medication record for patient, caregiver and pharmacist, with a voice assistant that speaks Saudi Arabic.",
@@ -117,7 +120,10 @@ en: {
   insAr: "التعليمات بالعربي", insEn: "Instructions (English)", durAr: "Duration", precAr: "Precautions", rejectNote: "Note to caregiver (required if not approved)",
   approveBtn: "Approve and show to patient", rejectBtn: "Do not approve", approvedMsg: "Approved and shown to patient and caregiver", rejectedMsg: "Your note was sent to the caregiver", needNote: "Write a note to the caregiver first",
   noPending: "Nothing awaiting approval", years: "years", egfr: "Kidney function", allergies: "Allergies", caregiver: "Caregiver", related: "Related alerts", chooseTime: "Pick a time or as needed",
-  systemNote: "The system only raises alerts. The decision is the clinician's.", ongoing: "Ongoing", reviewDoneBy: "Reviewed by", male: "Male", female: "Female", dosesUnit: "doses"
+  systemNote: "The system only raises alerts. The decision is the clinician's.", ongoing: "Ongoing", reviewDoneBy: "Reviewed by", male: "Male", female: "Female", dosesUnit: "doses",
+  prnToday: "Today", prnOf: "of", limitReached: "You have reached the daily limit set by the doctor for this medicine", limitNote: "Check with your pharmacist or doctor before taking more", nextIn: "Next dose can be recorded in", hours: "h", minutes: "min",
+  prnLimitTitle: "Daily as-needed limit", maxDaily: "Maximum doses per day", minInterval: "Minimum time between doses (hours)", enforcement: "When the limit is reached", enfBlock: "Block extra doses", enfWarn: "Allow with a warning",
+  needLimit: "Set the maximum daily limit (at least 1 dose)", blockWarnT: "Daily limit exceeded", blockWarnQ: "This dose exceeds the daily limit or minimum interval set by the doctor. Record it with a warning to the pharmacist?", forceTake: "Record with warning"
 }};
 const t = k => T[lang][k] ?? T.ar[k] ?? k;
 const L = (o, f) => o ? (o[f + "_" + lang] ?? o[f + "_ar"] ?? o[f + "_en"] ?? "") : "";
@@ -177,11 +183,13 @@ function doseState(x) {
   const late = mins(nowHM()) - mins(x.tm);
   return late > 120 ? "overdue" : late >= -45 ? "due" : "upcoming";
 }
-function logDose(mid, sch) {
+function logDose(mid, sch, override) {
   const m = byId("patient_meds", mid); if (!m) return;
   const s = sch || nowISO();
   const late = !!sch && mins(nowHM()) - mins(s.slice(11, 16)) > 60;
-  db.dose_logs.push({ id: uid("L"), patient_med_id: mid, scheduled_at: s, taken_at: nowISO(), status: late ? "late" : "taken", recorded_by: "patient" });
+  const log = { id: uid("L"), patient_med_id: mid, scheduled_at: s, taken_at: nowISO(), status: late ? "late" : "taken", recorded_by: "patient" };
+  if (override) log.override = true;
+  db.dose_logs.push(log);
   m.qty_remaining_est = Math.max(0, (m.qty_remaining_est || 0) - (m.dose_tabs || 1));
   save(); toast(t("logged")); render();
 }
@@ -217,7 +225,17 @@ function recordCount(mid, val) {
 const sevRank = { high: 0, medium: 1, low: 2 };
 const alertsOf = pid => db.alerts.filter(a => a.patient_id === pid).sort((a, b) => (a.status === "new" ? 0 : 1) - (b.status === "new" ? 0 : 1) || sevRank[a.severity] - sevRank[b.severity] || (b.created_at > a.created_at ? 1 : -1));
 const medsOf = pid => db.patient_meds.filter(m => m.patient_id === pid);
-const daysLeft = m => { const daily = (m.times || []).length * (m.dose_tabs || 1); return daily ? Math.floor((m.qty_remaining_est || 0) / daily) : null; };
+const daysLeft = m => { const daily = m.as_needed && m.max_daily_tabs ? m.max_daily_tabs : (m.times || []).length * (m.dose_tabs || 1); return daily ? Math.floor((m.qty_remaining_est || 0) / daily) : null; };
+const dateOf = s => { const d = parseD(s.slice(0, 10)); const [h, mi] = (s.slice(11, 16) || "00:00").split(":").map(Number); d.setHours(h || 0, mi || 0, 0, 0); return d; };
+const fmtDur = mt => { const h = Math.floor(mt / 60), mm = Math.round(mt % 60); return (h ? h + " " + t("hours") + (mm ? " " : "") : "") + (mm || !h ? mm + " " + t("minutes") : ""); };
+function prnState(m) {
+  const logs = db.dose_logs.filter(l => l.patient_med_id === m.id && l.status !== "missed" && l.taken_at && l.taken_at.startsWith(today()));
+  const doses = logs.length, maxD = m.max_daily_doses || null;
+  const last = db.dose_logs.filter(l => l.patient_med_id === m.id && l.status !== "missed" && l.taken_at).map(l => l.taken_at).sort().pop();
+  const since = last ? (Date.now() - dateOf(last).getTime()) / 60000 : Infinity;
+  const intervalLeft = m.min_interval_minutes ? Math.max(0, m.min_interval_minutes - since) : 0;
+  return { doses, maxDoses: maxD, atLimit: !!maxD && doses >= maxD, intervalLeft };
+}
 
 /* ---------- state + ui helpers ---------- */
 const S = { pTab: "today", cTab: "home", kTab: "profile", kPatient: "PT1", patientId: "PT1", scan: null, countFor: null, err: {} };
@@ -272,8 +290,11 @@ function pToday(p) {
   slots.forEach(([k, f]) => { const it = ds.filter(f); if (it.length) h += `<section class="slot"><h2>${t(k)}</h2><div class="list">${it.map(doseCard).join("")}</div></section>`; });
   const prn = medsOf(p.id).filter(m => m.status === "approved" && m.as_needed);
   if (prn.length) h += `<section class="slot"><h2>${t("prn")}</h2><div class="list">${prn.map(m => {
-    const d = drugOf(m), n = db.dose_logs.filter(l => l.patient_med_id === m.id && l.taken_at && l.taken_at.startsWith(today())).length;
-    return `<article class="dose"><div class="pair"><button class="stk-btn" data-act="openMed" data-m="${m.id}" aria-label="${esc(L(d, "brand"))}">${sticker(m, "lg")}</button><button class="box-btn" data-act="openMed" data-m="${m.id}" tabindex="-1" aria-hidden="true">${boxSVG(d, m)}</button></div><div><h3>${esc(L(d, "brand"))}</h3><p>${t("timesToday")} ${n}</p></div><div class="dose-act"><button class="btn big ghost" data-act="take" data-m="${m.id}" data-s="">${t("tookOne")}</button></div></article>`;
+    const d = drugOf(m), ps = prnState(m), blocked = ps.atLimit && (m.enforcement || "block") === "block", wait = ps.intervalLeft > 0;
+    const counter = `${t("prnToday")}: ${ps.doses}${ps.maxDoses ? ` ${t("prnOf")} ${ps.maxDoses}` : ""}`;
+    const act = blocked ? `<span class="warn">${t("limitReached")}</span><span class="small muted">${t("limitNote")}</span>`
+      : `<button class="btn big ghost" data-act="take" data-m="${m.id}" data-s="">${t("tookOne")}</button>${wait ? `<span class="warn">${t("nextIn")} ${fmtDur(ps.intervalLeft)}</span>` : ""}${ps.atLimit ? `<span class="warn">${t("limitReached")}</span><span class="small muted">${t("limitNote")}</span>` : ""}`;
+    return `<article class="dose"><div class="pair"><button class="stk-btn" data-act="openMed" data-m="${m.id}" aria-label="${esc(L(d, "brand"))}">${sticker(m, "lg")}</button><button class="box-btn" data-act="openMed" data-m="${m.id}" tabindex="-1" aria-hidden="true">${boxSVG(d, m)}</button></div><div><h3>${esc(L(d, "brand"))}</h3><p>${esc(counter)}</p></div><div class="dose-act">${act}</div></article>`;
   }).join("")}</div></section>`;
   return h;
 }
@@ -399,10 +420,10 @@ function cAdd(p) {
 }
 function cProfile(p) {
   return `<div class="list">${medsOf(p.id).map(m => {
-    const d = drugOf(m), dl = daysLeft(m);
+    const d = drugOf(m), dl = daysLeft(m), ps = m.as_needed && m.status === "approved" ? prnState(m) : null;
     const count = S.countFor === m.id ? `<span class="row"><input id="cnt" type="number" min="0" style="width:100px;min-height:44px;border-radius:10px;border:1px solid var(--line);padding:6px 10px;background:var(--bg)" aria-label="${t("countBtn")}"><button class="btn" data-act="count-save" data-m="${m.id}">${t("countSave")}</button></span>` : `<button class="btn ghost" data-act="count-open" data-m="${m.id}">${t("countBtn")}</button>`;
     return `<article class="card"><div class="row">${sticker(m, "md")}<div><h3>${esc(L(d, "brand"))} <bdi dir="ltr">${esc(d.strength)}</bdi></h3><p class="muted small">${esc(ingName(d.active_ingredient))} · ${esc(t(m.source))}</p></div><span class="sp">${statusChip(m.status)}</span></div>
-    <div class="facts" style="margin-top:10px"><span>${t("colDose")}: <b>${m.status === "approved" ? `${tabsTxt(m.dose_tabs)}${SEP()}${schedTxt(m)}` : "—"}</b></span><span>${t("remaining")}: <b>${esc(m.qty_remaining_est)}</b></span>${m.last_actual_count != null ? `<span>${t("lastCount")}: <b>${esc(m.last_actual_count)}</b></span>` : ""}${dl !== null && m.status === "approved" ? `<span>${t("endDate")}: <b>${dateLabel(addDays(today(), dl))}</b></span>` : ""}</div>
+    <div class="facts" style="margin-top:10px"><span>${t("colDose")}: <b>${m.status === "approved" ? `${tabsTxt(m.dose_tabs)}${SEP()}${schedTxt(m)}` : "—"}</b></span><span>${t("remaining")}: <b>${esc(m.qty_remaining_est)}</b></span>${ps && ps.maxDoses ? `<span>${t("prnToday")}: <b>${ps.doses} ${t("prnOf")} ${ps.maxDoses}</b></span>` : ""}${m.last_actual_count != null ? `<span>${t("lastCount")}: <b>${esc(m.last_actual_count)}</b></span>` : ""}${dl !== null && m.status === "approved" ? `<span>${t("endDate")}: <b>${dateLabel(addDays(today(), dl))}</b></span>` : ""}</div>
     ${m.status === "approved" && L(m, "instructions") ? `<p style="margin-top:8px">${esc(L(m, "instructions"))}</p>` : ""}${m.status === "rejected" && m.pharmacist_note ? `<p style="margin-top:8px"><b>${t("pharmNotes")}:</b> ${esc(m.pharmacist_note)}</p>` : ""}
     ${m.status === "approved" ? `<div style="margin-top:10px">${count}</div>` : ""}</article>`;
   }).join("")}</div>`;
@@ -482,6 +503,9 @@ function kApprove(p) {
     return `<article class="card"><div class="row" style="align-items:flex-start"><div style="width:170px">${boxSVG(d)}</div><div style="flex:1 1 240px"><h3>${esc(L(d, "brand"))} <bdi dir="ltr">${esc(d.strength)}</bdi></h3><p class="muted">${esc(ingName(d.active_ingredient))} · ${t(m.source)} · ${esc(userName(m.added_by))}</p>
     ${rel.length ? `<p style="margin-top:8px"><b>${t("related")}:</b></p><div class="list" style="margin-top:6px">${rel.map(a => `<div class="row">${sevChip(a.severity)}<span class="small">${esc(L(a, "message"))}</span></div>`).join("")}</div>` : ""}</div></div>
     <div class="grid2" style="margin-top:14px"><fieldset class="field" style="border:0;padding:0;margin:0"><legend>${t("times")}</legend><div class="row">${TIMES.map(x => `<label class="check" style="padding:4px 0"><input type="checkbox" id="tm-${m.id}-${x.replace(":", "")}"> ${timeLabel(x)}</label>`).join("")}<label class="check" style="padding:4px 0"><input type="checkbox" id="tm-${m.id}-prn"> ${t("asNeeded")}</label></div></fieldset>
+    <fieldset class="field" style="border:0;padding:0;margin:0;grid-column:1/-1"><legend>${t("prnLimitTitle")}</legend><div class="row" style="margin-top:6px"><label class="field">${t("maxDaily")}<input id="mx-${m.id}" type="number" min="1" step="1" value="${m.max_daily_doses || 6}" style="width:110px"></label>
+    <label class="field">${t("minInterval")}<input id="mi-${m.id}" type="number" min="0" step="0.5" value="${m.min_interval_minutes != null ? m.min_interval_minutes / 60 : 4}" style="width:110px"></label>
+    <label class="field">${t("enforcement")}<select id="me-${m.id}"><option value="block" ${(m.enforcement || "block") === "block" ? "selected" : ""}>${t("enfBlock")}</option><option value="warn" ${m.enforcement === "warn" ? "selected" : ""}>${t("enfWarn")}</option></select></label></div></fieldset>
     <div class="row"><label class="field">${t("color")}<select id="co-${m.id}">${PALETTE.map(c => `<option value="${c[0]}" ${c === freeC ? "selected" : ""}>${lang === "ar" ? c[1] : c[2]}</option>`).join("")}</select></label>
     <label class="field">${t("number")}<input id="nu-${m.id}" type="number" min="1" value="${nextN}" style="width:90px"></label>
     <label class="field">${t("symbol")}<select id="sy-${m.id}">${Object.keys(SYMS).map(s => `<option value="${s}" ${s === freeS ? "selected" : ""}>${esc(SYMS[s][lang === "ar" ? 0 : 1])}</option>`).join("")}</select></label></div>
@@ -502,7 +526,14 @@ function approve(mid) {
   const ia = val("ia-" + mid);
   if (!times.length && !prn) return showErr(mid, t("chooseTime"));
   if (!ia) return showErr(mid, t("insAr"));
-  Object.assign(m, { status: "approved", times, as_needed: !times.length, dose_tabs: m.dose_tabs || 1, color: val("co-" + mid), number: Number(val("nu-" + mid)) || 1, symbol: val("sy-" + mid),
+  const dt = m.dose_tabs || 1;
+  let prnCfg = { max_daily_doses: null, max_daily_tabs: null, min_interval_minutes: null, enforcement: null };
+  if (!times.length) {
+    const maxd = Math.floor(Number(val(`mx-${mid}`)) || 0), ivh = Number(val(`mi-${mid}`)) || 0, enf = val(`me-${mid}`) || "block";
+    if (maxd < 1) return showErr(mid, t("needLimit"));
+    prnCfg = { max_daily_doses: maxd, max_daily_tabs: maxd * dt, min_interval_minutes: Math.max(0, Math.round(ivh * 60)), enforcement: enf === "warn" ? "warn" : "block" };
+  }
+  Object.assign(m, { status: "approved", times, as_needed: !times.length, dose_tabs: dt, color: val("co-" + mid), number: Number(val("nu-" + mid)) || 1, symbol: val("sy-" + mid), ...prnCfg,
     instructions_ar: ia, instructions_en: val("ie-" + mid) || ia, duration_ar: val("du-" + mid) || "", duration_en: val("du-" + mid) || "", precautions_ar: val("pr-" + mid), precautions_en: val("pr-" + mid), approved_by: "U4" });
   resolveRelated(m); delete S.err[mid];
   db.plan_changes.push({ id: uid("PC"), patient_id: m.patient_id, patient_med_id: m.id, date: today(), by: "U4", change_ar: `اعتماد ${d.brand_ar}`, change_en: `${d.brand_en} approved` });
@@ -552,7 +583,24 @@ document.addEventListener("click", e => {
   else if (a === "reset") openModal(`<h2>${t("reset")}</h2><p>${t("resetQ")}</p><div class="row"><button class="btn danger" data-act="reset-yes">${t("resetYes")}</button><button class="btn ghost" data-act="close">${t("cancel")}</button></div>`);
   else if (a === "reset-yes") { db = freshSeed(); S.scan = null; S.err = {}; save(); closeModal(); toast(t("resetDone")); render(); }
   else if (a === "close") closeModal();
-  else if (a === "take") logDose(mid, b.dataset.s || null);
+  else if (a === "take") {
+    const m = byId("patient_meds", mid);
+    if (m && m.as_needed && m.status === "approved" && (m.max_daily_doses || m.min_interval_minutes)) {
+      const ps = prnState(m), over = ps.atLimit, wait = ps.intervalLeft > 0;
+      if (over || wait) {
+        if ((m.enforcement || "block") === "warn") {
+          S.prnForce = { mid, sch: b.dataset.s || null };
+          openModal(`<h2>${t("blockWarnT")}</h2><p>${t("blockWarnQ")}</p><div class="row"><button class="btn danger" data-act="take-force">${t("forceTake")}</button><button class="btn ghost" data-act="close">${t("cancel")}</button></div>`);
+          return;
+        }
+        (db.dose_blocks = db.dose_blocks || []).push({ id: uid("B"), patient_med_id: mid, at: nowISO(), reason: over ? "daily_limit" : "min_interval", count: ps.doses, max: ps.maxDoses });
+        save(); toast(over ? t("limitReached") : `${t("nextIn")} ${fmtDur(ps.intervalLeft)}`); render();
+        return;
+      }
+    }
+    logDose(mid, b.dataset.s || null);
+  }
+  else if (a === "take-force") { const f = S.prnForce; S.prnForce = null; closeModal(); if (f) { (db.dose_blocks = db.dose_blocks || []).push({ id: uid("B"), patient_med_id: f.mid, at: nowISO(), reason: "override_warned" }); logDose(f.mid, f.sch, true); } }
   else if (a === "openMed") openMed(mid, true);
   else if (a === "speak") playMed(byId("patient_meds", mid));
   else if (a === "share") openShare(mid, false);
