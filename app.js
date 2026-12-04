@@ -124,6 +124,22 @@ const L = (o, f) => o ? (o[f + "_" + lang] ?? o[f + "_ar"] ?? o[f + "_en"] ?? ""
 const byId = (a, id) => db[a].find(x => x.id === id);
 const drugOf = m => byId("drug_catalog", m.drug_id);
 const ING = { metformin: ["ميتفورمين", "Metformin"], bisoprolol: ["بيسوبرولول", "Bisoprolol"], atorvastatin: ["أتورفاستاتين", "Atorvastatin"], aspirin: ["أسبرين", "Aspirin"], paracetamol: ["باراسيتامول", "Paracetamol"], ibuprofen: ["إيبوبروفين", "Ibuprofen"], levothyroxine: ["ليفوثيروكسين", "Levothyroxine"], "calcium carbonate": ["كربونات الكالسيوم", "Calcium carbonate"], amlodipine: ["أملوديبين", "Amlodipine"] };
+<<<<<<< HEAD
+=======
+// RAWAN-4: استخدام الدواء بجملة قصيرة (حسب المادة الفعالة)
+const USE = {
+  metformin: ["يساعد على ضبط سكر الدم (السكري من النوع الثاني)", "Helps control blood sugar (type 2 diabetes)"],
+  bisoprolol: ["يخفض ضغط الدم ويهدّئ ضربات القلب", "Lowers blood pressure and slows the heart rate"],
+  atorvastatin: ["يخفض الكوليسترول ويحمي القلب والشرايين", "Lowers cholesterol and protects the heart and arteries"],
+  aspirin: ["يقلل خطر الجلطات (حماية القلب والأوعية)", "Reduces the risk of blood clots (protects the heart)"],
+  paracetamol: ["لتسكين الألم وخفض الحرارة", "Relieves pain and lowers fever"],
+  ibuprofen: ["لتسكين الألم وتخفيف الالتهاب وخفض الحرارة", "Relieves pain, inflammation and fever"],
+  levothyroxine: ["لتعويض نقص هرمون الغدة الدرقية", "Replaces missing thyroid hormone"],
+  "calcium carbonate": ["مكمّل كالسيوم لتقوية العظام", "Calcium supplement for strong bones"],
+  amlodipine: ["يخفض ضغط الدم", "Lowers blood pressure"]
+};
+const useTxt = d => (USE[d.active_ingredient] || ["", ""])[lang === "ar" ? 0 : 1];
+>>>>>>> 42b37cb (Save local MedGuard work)
 const ingName = (i, lg = lang) => (ING[i] || [i, i])[lg === "ar" ? 0 : 1];
 const PALETTE = [["#2563EB", "الأزرق", "blue"], ["#DC2626", "الأحمر", "red"], ["#7C3AED", "البنفسجي", "purple"], ["#EA580C", "البرتقالي", "orange"], ["#CA8A04", "الأصفر", "yellow"], ["#16A34A", "الأخضر", "green"], ["#DB2777", "الوردي", "pink"], ["#0D9488", "الفيروزي", "teal"], ["#92400E", "البني", "brown"]];
 const colorName = h => { const p = PALETTE.find(x => x[0].toLowerCase() === String(h).toLowerCase()); return p ? p[lang === "ar" ? 1 : 2] : ""; };
@@ -334,7 +350,11 @@ function openMed(mid, autoplay) {
   <div style="display:grid;place-items:center">${boxSVG(d, m)}</div>
   <dl><dt>${t("instructions")}</dt><dd>${esc(L(m, "instructions"))}</dd><dt>${t("duration")}</dt><dd>${esc(L(m, "duration") || t("ongoing"))}</dd>${L(m, "precautions") ? `<dt>${t("precautions")}</dt><dd>${esc(L(m, "precautions"))}</dd>` : ""}<dt>${t("ingredient")}</dt><dd>${esc(ingName(d.active_ingredient))}</dd></dl>
   <div class="row"><button class="btn big" data-act="speak" data-m="${m.id}"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>${t("listen")}</button>
+<<<<<<< HEAD
   <button class="btn ghost" data-act="share" data-m="${m.id}">${t("share")}</button><button class="btn ghost sp" data-act="close">${t("close")}</button></div>`);
+=======
+  <button class="btn ghost sp" data-act="close">${t("close")}</button></div>`);
+>>>>>>> 42b37cb (Save local MedGuard work)
   if (autoplay) playMed(m);
 }
 function openShare(mid, sent) {
