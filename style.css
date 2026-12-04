@@ -139,3 +139,8 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .side{margin-top:10px;background:var(--md-bg);border-radius:12px;padding:10px 14px}
 .side summary{cursor:pointer;font-weight:700;color:var(--med);min-height:32px}
 .side p{margin-top:6px;font-size:16px}
+
+/* RAWAN-6 تنبيه الموعد القادم */
+.remind-banner{margin:14px 0;background:var(--md-bg);border-inline-start:6px solid var(--med);border-radius:14px;padding:14px 18px;font-size:19px;display:grid;gap:4px}
+.remind-banner.hour{background:var(--hi-bg);border-color:var(--high)}
+.remind-banner b{font-size:22px}
