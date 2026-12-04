@@ -124,8 +124,6 @@ const L = (o, f) => o ? (o[f + "_" + lang] ?? o[f + "_ar"] ?? o[f + "_en"] ?? ""
 const byId = (a, id) => db[a].find(x => x.id === id);
 const drugOf = m => byId("drug_catalog", m.drug_id);
 const ING = { metformin: ["ميتفورمين", "Metformin"], bisoprolol: ["بيسوبرولول", "Bisoprolol"], atorvastatin: ["أتورفاستاتين", "Atorvastatin"], aspirin: ["أسبرين", "Aspirin"], paracetamol: ["باراسيتامول", "Paracetamol"], ibuprofen: ["إيبوبروفين", "Ibuprofen"], levothyroxine: ["ليفوثيروكسين", "Levothyroxine"], "calcium carbonate": ["كربونات الكالسيوم", "Calcium carbonate"], amlodipine: ["أملوديبين", "Amlodipine"] };
-<<<<<<< HEAD
-=======
 // RAWAN-4: استخدام الدواء بجملة قصيرة (حسب المادة الفعالة)
 const USE = {
   metformin: ["يساعد على ضبط سكر الدم (السكري من النوع الثاني)", "Helps control blood sugar (type 2 diabetes)"],
@@ -139,7 +137,19 @@ const USE = {
   amlodipine: ["يخفض ضغط الدم", "Lowers blood pressure"]
 };
 const useTxt = d => (USE[d.active_ingredient] || ["", ""])[lang === "ar" ? 0 : 1];
->>>>>>> 42b37cb (Save local MedGuard work)
+// RAWAN-5: الآثار الجانبية (حسب المادة الفعالة) تظهر في واجهة المرافق فقط
+const SIDE = {
+  metformin: ["غثيان أو إسهال أو انتفاخ، وهذا أشيع في البداية. راجعوا الطبيب فوراً عند ألم عضلي شديد أو تعب غير معتاد أو صعوبة في التنفس.", "Nausea, diarrhoea or bloating, mostly at the start. Call the doctor right away for severe muscle pain, unusual tiredness or trouble breathing."],
+  bisoprolol: ["تعب أو دوخة أو بطء في النبض أو برودة في الأطراف. راجعوا الطبيب عند إغماء أو نبض بطيء جداً.", "Tiredness, dizziness, slow pulse or cold hands and feet. Call the doctor for fainting or a very slow pulse."],
+  atorvastatin: ["ألم أو ضعف في العضلات، وأحياناً اضطراب بسيط في المعدة. راجعوا الطبيب إذا كان الألم شديداً أو مع بول داكن.", "Muscle pain or weakness, sometimes mild stomach upset. Call the doctor if severe or with dark urine."],
+  aspirin: ["تهيّج المعدة وسهولة الكدمات والنزيف. راجعوا الطبيب فوراً عند براز أسود أو قيء فيه دم.", "Stomach irritation, easy bruising and bleeding. Call the doctor right away for black stools or vomiting blood."],
+  paracetamol: ["قليلة الآثار عند الالتزام بالجرعة، لكن تجاوز الحد اليومي يضر الكبد. تأكدوا أنه لا يؤخذ مع أدوية أخرى فيها باراسيتامول.", "Few side effects at the right dose, but exceeding the daily limit harms the liver. Do not combine with other medicines containing paracetamol."],
+  ibuprofen: ["تهيّج المعدة، ورفع الضغط، وتأثير على الكلى خصوصاً لكبار السن.", "Stomach irritation, higher blood pressure and kidney strain, especially in older adults."],
+  levothyroxine: ["إذا زادت الجرعة: خفقان أو رجفة أو أرق أو تعرّق.", "If the dose is too high: palpitations, tremor, insomnia or sweating."],
+  "calcium carbonate": ["إمساك أو انتفاخ.", "Constipation or bloating."],
+  amlodipine: ["تورّم في الكاحلين، صداع، احمرار في الوجه أو دوخة.", "Swollen ankles, headache, flushing or dizziness."]
+};
+const sideTxt = d => (SIDE[d.active_ingredient] || ["", ""])[lang === "ar" ? 0 : 1];
 const ingName = (i, lg = lang) => (ING[i] || [i, i])[lg === "ar" ? 0 : 1];
 const PALETTE = [["#2563EB", "الأزرق", "blue"], ["#DC2626", "الأحمر", "red"], ["#7C3AED", "البنفسجي", "purple"], ["#EA580C", "البرتقالي", "orange"], ["#CA8A04", "الأصفر", "yellow"], ["#16A34A", "الأخضر", "green"], ["#DB2777", "الوردي", "pink"], ["#0D9488", "الفيروزي", "teal"], ["#92400E", "البني", "brown"]];
 const colorName = h => { const p = PALETTE.find(x => x[0].toLowerCase() === String(h).toLowerCase()); return p ? p[lang === "ar" ? 1 : 2] : ""; };
@@ -279,7 +289,7 @@ function doseCard(x) {
   const act = done ? `<span class="done-lbl">✓ ${t("taken")} ${esc(timeLabel(x.log.taken_at.slice(11, 16)))}</span>`
     : `<button class="btn big" data-act="take" data-m="${x.m.id}" data-s="${x.sch}">${t("takeIt")}</button>${st === "overdue" || st === "missed" ? `<span class="warn">${t("overdue")}</span>` : ""}`;
   return `<article class="dose ${done ? "done" : ""}"><div class="pair"><button class="stk-btn" data-act="openMed" data-m="${x.m.id}" aria-label="${esc(L(d, "brand"))}">${sticker(x.m, "lg")}</button><button class="box-btn" data-act="openMed" data-m="${x.m.id}" tabindex="-1" aria-hidden="true">${boxSVG(d, x.m)}</button></div>
-  <div><h3>${esc(L(d, "brand"))}</h3><p>${timeLabel(x.tm)}${SEP()}${tabsTxt(x.m.dose_tabs)}</p></div><div class="dose-act">${act}</div></article>`;
+  <div><h3>${esc(L(d, "brand"))}</h3><p>${timeLabel(x.tm)}${SEP()}${tabsTxt(x.m.dose_tabs)}</p><p class="use">${esc(useTxt(d))}</p></div><div class="dose-act">${act}</div></article>`;
 }
 function pToday(p) {
   const ds = dosesToday(p.id);
@@ -289,7 +299,7 @@ function pToday(p) {
   const prn = medsOf(p.id).filter(m => m.status === "approved" && m.as_needed);
   if (prn.length) h += `<section class="slot"><h2>${t("prn")}</h2><div class="list">${prn.map(m => {
     const d = drugOf(m), n = db.dose_logs.filter(l => l.patient_med_id === m.id && l.taken_at && l.taken_at.startsWith(today())).length;
-    return `<article class="dose"><div class="pair"><button class="stk-btn" data-act="openMed" data-m="${m.id}" aria-label="${esc(L(d, "brand"))}">${sticker(m, "lg")}</button><button class="box-btn" data-act="openMed" data-m="${m.id}" tabindex="-1" aria-hidden="true">${boxSVG(d, m)}</button></div><div><h3>${esc(L(d, "brand"))}</h3><p>${t("timesToday")} ${n}</p></div><div class="dose-act"><button class="btn big ghost" data-act="take" data-m="${m.id}" data-s="">${t("tookOne")}</button></div></article>`;
+    return `<article class="dose"><div class="pair"><button class="stk-btn" data-act="openMed" data-m="${m.id}" aria-label="${esc(L(d, "brand"))}">${sticker(m, "lg")}</button><button class="box-btn" data-act="openMed" data-m="${m.id}" tabindex="-1" aria-hidden="true">${boxSVG(d, m)}</button></div><div><h3>${esc(L(d, "brand"))}</h3><p>${t("timesToday")} ${n}</p><p class="use">${esc(useTxt(d))}</p></div><div class="dose-act"><button class="btn big ghost" data-act="take" data-m="${m.id}" data-s="">${t("tookOne")}</button></div></article>`;
   }).join("")}</div></section>`;
   return h;
 }
@@ -350,11 +360,7 @@ function openMed(mid, autoplay) {
   <div style="display:grid;place-items:center">${boxSVG(d, m)}</div>
   <dl><dt>${t("instructions")}</dt><dd>${esc(L(m, "instructions"))}</dd><dt>${t("duration")}</dt><dd>${esc(L(m, "duration") || t("ongoing"))}</dd>${L(m, "precautions") ? `<dt>${t("precautions")}</dt><dd>${esc(L(m, "precautions"))}</dd>` : ""}<dt>${t("ingredient")}</dt><dd>${esc(ingName(d.active_ingredient))}</dd></dl>
   <div class="row"><button class="btn big" data-act="speak" data-m="${m.id}"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>${t("listen")}</button>
-<<<<<<< HEAD
-  <button class="btn ghost" data-act="share" data-m="${m.id}">${t("share")}</button><button class="btn ghost sp" data-act="close">${t("close")}</button></div>`);
-=======
   <button class="btn ghost sp" data-act="close">${t("close")}</button></div>`);
->>>>>>> 42b37cb (Save local MedGuard work)
   if (autoplay) playMed(m);
 }
 function openShare(mid, sent) {
@@ -424,6 +430,7 @@ function cProfile(p) {
     return `<article class="card"><div class="row">${sticker(m, "md")}<div><h3>${esc(L(d, "brand"))} <bdi dir="ltr">${esc(d.strength)}</bdi></h3><p class="muted small">${esc(ingName(d.active_ingredient))} · ${esc(t(m.source))}</p></div><span class="sp">${statusChip(m.status)}</span></div>
     <div class="facts" style="margin-top:10px"><span>${t("colDose")}: <b>${m.status === "approved" ? `${tabsTxt(m.dose_tabs)}${SEP()}${schedTxt(m)}` : "—"}</b></span><span>${t("remaining")}: <b>${esc(m.qty_remaining_est)}</b></span>${m.last_actual_count != null ? `<span>${t("lastCount")}: <b>${esc(m.last_actual_count)}</b></span>` : ""}${dl !== null && m.status === "approved" ? `<span>${t("endDate")}: <b>${dateLabel(addDays(today(), dl))}</b></span>` : ""}</div>
     ${m.status === "approved" && L(m, "instructions") ? `<p style="margin-top:8px">${esc(L(m, "instructions"))}</p>` : ""}${m.status === "rejected" && m.pharmacist_note ? `<p style="margin-top:8px"><b>${t("pharmNotes")}:</b> ${esc(m.pharmacist_note)}</p>` : ""}
+    ${sideTxt(d) ? `<details class="side"><summary>${lang === "ar" ? "الآثار الجانبية المحتملة" : "Possible side effects"}</summary><p>${esc(sideTxt(d))}</p></details>` : ""}
     ${m.status === "approved" ? `<div style="margin-top:10px">${count}</div>` : ""}</article>`;
   }).join("")}</div>`;
 }

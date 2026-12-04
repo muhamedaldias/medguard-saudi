@@ -117,8 +117,6 @@ th{font-size:13px;color:var(--muted);font-weight:700}
 @media(max-width:600px){.box-btn{width:84px}.pair{gap:6px}.dose{grid-template-columns:auto minmax(0,1fr)}.dose-act{grid-column:1/-1}.dose-act .btn{width:100%}.view-patient{font-size:18px}
 table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted);font-size:12px}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-<<<<<<< HEAD
-=======
 
 /* RAWAN-1: الدواء اللي انأخذ يختفي تماماً من واجهة المريض، وإذا اختفت كل أدوية الفترة يختفي عنوانها (الصباح/الظهر/المساء) */
 .dose.done{display:none}
@@ -134,4 +132,10 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .assist .ex li:hover,.assist .ex button:hover{transform:translateY(-2px)}
 .assist .ex li:active,.assist .ex button:active{transform:scale(.97)}
 
->>>>>>> 42b37cb (Save local MedGuard work)
+/* RAWAN-4: سطر استخدام الدواء تحت الاسم: خط متوسط وبلون مميز */
+.dose .use{font-size:18px;font-weight:500;color:var(--brand);margin-top:2px}
+
+/* RAWAN-5: صندوق الآثار الجانبية (واجهة المرافق): يتفتح بالضغط */
+.side{margin-top:10px;background:var(--md-bg);border-radius:12px;padding:10px 14px}
+.side summary{cursor:pointer;font-weight:700;color:var(--med);min-height:32px}
+.side p{margin-top:6px;font-size:16px}
