@@ -1,46 +1,150 @@
-# MedGuard Saudi: دليل الملفات
+<p align="center">
+  <a href="https://medguard-saudi.vercel.app" target="_blank" rel="noopener noreferrer">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset=".github/logo-dark.svg">
+      <img alt="MedGuard Saudi" src=".github/logo-light.svg" width="400" style="max-width: 100%;">
+    </picture>
+  </a>
+</p>
 
-الموقع المنشور: https://medguard-saudi.netlify.app
+<h3 align="center">Medication adherence, designed for Saudi patients and their families</h3>
 
-## الملفات
+<p align="center">
+  <a href="https://github.com/wadha-uiux/medguard-saudi/actions/workflows/ci.yml"><img src="https://github.com/wadha-uiux/medguard-saudi/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
+  <a href="https://medguard-saudi.vercel.app"><img src="https://img.shields.io/badge/Live_Demo-medguard--saudi.vercel.app-0E6B63?logo=vercel&logoColor=white" alt="Live demo"></a>
+  <a href="https://img.shields.io/badge/prototype-educational_only-F2B84B" target="_blank"><img src="https://img.shields.io/badge/prototype-educational_only-F2B84B" alt="Prototype"></a>
+</p>
 
-| الملف | وش فيه | متى تعدّلونه |
-| --- | --- | --- |
-| `index.html` | هيكل الصفحة فقط | نادرًا |
-| `style.css` | الألوان والخطوط والمسافات وشكل البطاقات | تعديلات التصميم |
-| `app.js` | منطق الواجهات الثلاث وكل النصوص (عربي وإنجليزي) | تعديل نص، أو إضافة زر، أو تغيير سلوك |
-| `data.js` | معرّف المساعد الصوتي + كل البيانات الافتراضية | تعديل مريض، أو دواء، أو موعد، أو تنبيه |
-| `audio/` | مقاطع صوت فهد لشرح الأدوية الخمسة (m1 إلى m5) | إذا سجلتوا مقطع جديد |
+<p align="center">
+  <a href="README.ar.md"><img src="https://img.shields.io/badge/%D8%A7%D9%84%D9%86%D8%B3%D8%AE%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9-%D8%A7%D9%82%D8%B1%D8%A3_%D8%A7%D9%84%D8%AF%D9%84%D9%8A%D9%84_%D8%A8%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9-0E6B63?style=for-the-badge" alt="النسخة العربية — اقرأ الدليل بالعربية"></a>
+</p>
 
-## أشهر التعديلات ووين مكانها
+---
 
-- **تغيير نص في الواجهة:** في `app.js` ابحثوا عن `const T =`. تحتها `ar:` للعربي و `en:` للإنجليزي. عدّلوا النص في الاثنين.
-- **تغيير الألوان:** في `style.css` أول سطور تحت `:root`، مثل `--brand` (اللون الأساسي) و `--bg` (لون الخلفية).
-- **تغيير بيانات دواء أو مريض:** في `data.js`. وبعد أي تعديل فيه، **كبّروا رقم** `MEDGUARD_DATA_VERSION` (مثلًا من "1" إلى "2")، وإلا المتصفح يظل يعرض البيانات القديمة.
-- **حد أدوية «عند الحاجة»:** يحدده الصيدلي عند الاعتماد (الحد الأقصى اليومي + أقل فاصل بين الجرعات + طريقة التطبيق: منع أو تحذير)، ويُفرض تلقائيًا في واجهة المريض والمرافق، ومحاولات التجاوز تُسجَّل في `dose_blocks` لمراجعتها.
-- **تنبيه المرافق عند جرعة فائتة:** إذا مرّ **ساعة** على وقت جرعة مجدولة ولم تُسجّل، يُغلق زر «أخذتها» عند المريض وتظهر للمرافق بانر أحمر في الرئيسية فيه زرّان: «سجّل الجرعة الآن» (تُسجّل متأخرة باسم المرافق) و«ذكّره الآن». السجل يُحفظ في `missed_alerts` لكل جرعة فائتة (بدون تكرار)، ويُغلق تلقائيًا إذا سُجّلت الجرعة لاحقًا أو انتهى اليوم. أدوية «عند الحاجة» لا تولّد تنبيهات فائتة. بين 10 مساءً و7 صباحًا يظهر البانر بلون هادئ (سياسة عدم الإزعاج الليلي).
-- **دورة الجرعة حسب ساعة الجهاز:** أدوية اليوم مجمّعة في ثلاث فترات (الصباح 5:00–11:59، الظهر والعصر 12:00–4:59 م، المساء 5:00 م–4:59 ص) ويظهر وقت كل جرعة بجانبها. قبل الموعد يكون زر «أخذتها» مقفولًا مع عدّاد تنازلي حي (ساعات:دقائق:ثواني) من ساعة جهاز المستخدم، وينفتح تلقائيًا عند حلول الموعد. بعد **ساعة** من الموعد بلا تسجيل يُغلق الزر نهائيًا بلون أحمر («فات موعدها») وتُسجّل الجرعة كفائتة لدى المرافق والطبيب.
-- **تنبيهات الجرعات:** يصل تنبيه للمريض **قبل الموعد بنصف ساعة** ثم **عند حلول الموعد** (بانر كهرماني أعلى «أدويتي اليوم» + إشعار منبثق)، وتُحفظ في `dose_notices` دون تكرار وتتزامن مع كل التبويبات المفتوحة. التسليم الحقيقي لجوال مقفل يحتاج مرحلة الـbackend (Web Push).
-- **المساعد الصوتي:** زر اتصال كبير داخل «أدويتي اليوم» هو المدخل الوحيد (لا تبويب منفصل)، وشاشته مبنية في حاوية دائمة خارج منطقة إعادة بناء الواجهة، فالمحادثة لا تنقطع عند تبديل التبويب أو اللغة أو وصول تحديث من تبويب آخر؛ وتنتهي المكالمة تلقائيًا عند مغادرته عبر زر «رجوع إلى أدويتي اليوم». النصوص حوله عربية أو إنجليزية حسب لغة الواجهة (زر التحويل في الأعلى). بلا إنترنت تظهر رسالة واضحة مع زر إعادة المحاولة.
-- **بوابة الدخول والأدوار:** أول ما يُفتح الموقع تظهر شاشة تسجيل دخول بأسلوب نفاذ: تُختار شخصية (مريض / مرافق / صيدلي / طبيب) ثم يُدخل الاسم ورقم الهوية — **بلا أي تحقق في النسخة التجريبية**: أي بيانات تُقبل، والحقول الفارغة ترجع لشخصية التجربة، والدخول يتم دائمًا. الجلسة محفوظة في المتصفح (لكل تبويب)، وبعد الدخول تظهر شاشات ذلك الدور **فقط**: أي رابط أو مسار لدور آخر يرتد تلقائيًا لشاشة الدور، وزر «خروج من نفاذ» في الأعلى ينهي الجلسة ويرجع لشاشة الدخول.
-- **وصول الطبيب بموافقة المريض:** بوابة الطبيب تعرض المرضى بحالة الموافقة، وملف دوائي **للقراءة فقط** لمن لديه موافقة نشطة (بصيغة FHIR Consent: نطاق + مدة 7/30/90 يومًا + سجل تدقيق كامل)، وطلب موافقة يظهر للمريض فورًا، والإلغاء يحجب العرض في الحين. كل عملية دخول تُسجّل في سجل التدقيق `nafath_requests`.
-- **تغيير كلام المساعد الصوتي:** هذا ما يتعدّل من الملفات. يتعدّل من حساب ElevenLabs (System prompt) ثم Publish.
+**MedGuard Saudi** is a working prototype of a medication-adherence web app built around one idea: the pharmacy sticker on a medicine box — **a colour, a number, and a symbol** — can carry everything a patient needs. It gives every member of the care circle their own screen: the patient tracks today's doses, the caregiver watches over missed doses, the pharmacist approves and sets limits, and the doctor follows up through consent-gated, read-only access.
 
-## التجربة على الجهاز
+- 🚪 **Role-based sign-in** — a Nafath-style login gate routes every visitor to their role's screens only
+- ⏱️ **Device-clock dose lifecycle** — a live countdown locks each dose until its time, then locks it out for good one hour late
+- 🔔 **Care-side awareness** — missed-dose banners, pre-dose and due-time reminders, cross-tab in real time
+- 💊 **PRN limits** — daily caps and minimum intervals for "as-needed" medicines, enforced with an audited override path
+- 🩺 **Consent-gated doctor access** — FHIR-style consent with scope, duration and a full audit trail
+- 🗣️ **Arabic-first voice assistant** — a persistent ElevenLabs session that survives re-renders, language switches and tab sync
+- 🌗 **Bilingual & accessible** — Arabic/English with RTL/LTR, light/dark themes, large touch targets
 
-افتحوا `index.html` بالضغط عليه مرتين، ويفتح في المتصفح. كل شي يشتغل ما عدا المساعد الصوتي، لأنه يحتاج الرابط المنشور.
+## Live demo
 
-بعد أي تعديل: احفظوا الملف، وحدّثوا الصفحة بـ **Ctrl + Shift + R**.
+The production deployment is served from the fork by Vercel:
 
-## النشر على Netlify
+**https://medguard-saudi.vercel.app**
 
-1. ادخلوا مشروع **medguard-saudi** في Netlify ← **Project overview**.
-2. في مربع **Already built it?** اضغطوا **folder** واختاروا مجلد `medguard` كامل.
-3. لازم المجلد كامل، مو ملف واحد، لأن الموقع صار عدة ملفات.
+Pick any role on the login screen — in this prototype **sign-in performs no verification**: any name and any ID are accepted (Saudi national IDs start with `1` for citizens and `2` for residents), and empty fields fall back to the demo persona.
 
-## قواعد الشغل الجماعي (مهم اليوم)
+| Role | Demo persona | What they see |
+|---|---|---|
+| 🧑‍🦱 Patient | Abdullah (PT1) | Today's doses in three periods, live countdowns, reminders, voice assistant |
+| 🤝 Caregiver | Noura | Missed-dose banners with "log now" / "remind now", adherence counters |
+| 💊 Pharmacist | Reem | Approval queue, side-effect review, PRN limit configuration |
+| 🩺 Doctor | Khalid | Consent-gated, read-only patient charts with adherence history |
 
-- **شخص واحد بس ينشر على Netlify** (وضحى)، عشان ما تمسح نسخة وحدة شغل الثانية.
-- كل واحد يشتغل على **ملف مختلف** قدر الإمكان: مثلًا وحدة على `style.css` وثانية على `data.js`.
-- إذا اثنين عدّلوا نفس الملف، أرسلوا لوضحى **وش غيّرتوا بالضبط**، مو الملف كامل، عشان تجمعهم.
-- قبل أي عرض أو تسجيل: اضغطوا **إعادة ضبط البيانات** في الموقع.
+> **⚠️ Educational prototype.** All data lives in your browser's `localStorage` — nothing is sent to any server, sign-in is simulated, and this is **not** a medical device. Always follow the advice of your own physician or pharmacist.
+
+## Features
+
+| # | Feature | Status |
+|---|---|---|
+| 1 | Role-based login gate with open Nafath-style sign-in | ✅ Shipped |
+| 2 | Medication usage notes under every medicine name | ✅ Shipped |
+| 3 | Side-effect review for the pharmacist and caregiver | ✅ Shipped (voice narration pending) |
+| 4 | Appointment reminders with map link and attendance follow-up | ✅ Shipped (in-app) |
+| 5 | Voice agent can book appointments / request pharmacist prep | ✅ Shipped (in-app actions) |
+| 6 | Taken doses fade out of the patient's view | ✅ Shipped |
+| 7 | Daily limits for as-needed (PRN) medicines | ✅ Shipped |
+| 8 | Caregiver alert when a dose is missed | ✅ Shipped |
+| 9 | Arabic-first voice assistant with a persistent session | ✅ Shipped |
+| 10 | Doctor access gated by patient consent (FHIR-style) | ✅ Shipped (simulated) |
+| 11 | Dose-time engine: period grouping, countdown, lockout | ✅ Shipped |
+
+## Getting started
+
+No build step, no framework, no dependencies — plain HTML/CSS/JS:
+
+```sh
+git clone https://github.com/wadha-uiux/medguard-saudi.git
+cd medguard-saudi
+npx serve .        # or any static file server
+```
+
+Then open the printed URL in a browser. Opening `index.html` directly from disk also works for everything except the voice assistant, which needs an internet connection to load the ElevenLabs widget.
+
+## Project structure
+
+```
+.
+├── index.html            # Single-page shell: one container + the assistant host
+├── app.js                # All UI logic: routes, i18n (ar/en), state, sync
+├── data.js               # Seed data (patients, meds, logs) + agent ID + data version
+├── style.css             # Theming: light/dark, RTL/LTR, sticker colour palette
+├── audio/                # Recorded voice clips (m1–m5) explaining the meds
+├── docs/                 # Project board and planning notes
+├── tests/                # CI checks: translation parity + seed integrity
+└── .github/              # Branding assets + CI workflow
+```
+
+## How it works
+
+| Concern | Approach |
+|---|---|
+| Persistence | `localStorage` keyed by `MEDGUARD_DATA_VERSION` — bump the version to migrate seed data |
+| Cross-tab sync | `BroadcastChannel("medguard")` — dose actions, consent changes and alerts propagate live |
+| Dose timing | Computed from the device clock (`Date.now()`), one shared grace constant across all views |
+| Voice assistant | ElevenLabs ConvAI widget hosted in a container outside the re-render zone; teardown = element removal |
+| Consent | FHIR R4-style Consent records with scope, period, status transitions and a full audit trail |
+| Identity | Prototype sign-in via `sessionStorage` per tab — no real Nafath/IAM integration yet |
+
+## Making changes
+
+- **UI text:** edit the `T` dictionary in `app.js` — the `ar:` and `en:` blocks must stay in sync (CI enforces it).
+- **Colours:** the `:root` block at the top of `style.css` — `--brand`, `--bg`, and the sticker palette.
+- **Seed data:** edit `data.js`, then **bump `MEDGUARD_DATA_VERSION`** or browsers keep showing the old data.
+- **Voice assistant behaviour:** configured in the ElevenLabs dashboard (system prompt), not in code.
+
+## Deployment
+
+Production is deployed with the Vercel CLI from the project folder:
+
+```sh
+npx vercel deploy --prod
+```
+
+The deployment is tied to the CLI session rather than a Git branch, so pushing code alone does not publish it.
+
+## Quality checks
+
+CI runs on every push and pull request (`static-checks`, under 20 seconds):
+
+1. **Syntax** — `node --check` over `app.js` and `data.js`
+2. **Translation parity** — Arabic/English key sets must match exactly, with no empty values
+3. **Seed integrity** — every cross-reference between patients, users, medications, logs and alerts must resolve
+
+## Roadmap
+
+- Real push delivery (Web Push / FCM) for reminders and missed-dose alerts — requires a backend
+- Real identity verification (Nafath/IAM) to replace the simulated sign-in
+- Server-side enforcement of PRN limits and idempotent dose logging
+- A timestamped occurrence model to catch late-night doses near midnight
+
+## Contributing
+
+Issues and pull requests are welcome. Before opening a PR:
+
+1. Keep the Arabic and English translation key sets identical
+2. Add seed-consistent data only (unique IDs, resolvable references)
+3. Verify your change in a real browser in both languages and both themes
+
+<p align="center">
+  <a href="README.ar.md"><img src="https://img.shields.io/badge/%D8%A7%D9%84%D9%86%D8%B3%D8%AE%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9-%D8%A7%D9%82%D8%B1%D8%A3_%D8%A7%D9%84%D8%AF%D9%84%D9%8A%D9%84_%D8%A8%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9-0E6B63?style=for-the-badge" alt="النسخة العربية — اقرأ الدليل بالعربية"></a>
+</p>
+
+<p align="center">
+  Built with care by the MedGuard Saudi team · <a href="https://medguard-saudi.vercel.app">Live demo</a>
+</p>
