@@ -36,8 +36,8 @@ const T = {
 ar: {
   tagline: "ملف دوائي موحّد يربط المريض والمرافق والصيدلي، ومساعد صوتي يتحدث باللهجة السعودية.",
   demoNote: "نموذج أولي لهاكاثون الابتكار الصحي. جميع البيانات افتراضية.",
-  home: "الرئيسية", rPatient: "واجهة المريض", rCare: "واجهة المرافق", rClinic: "لوحة الصيدلي والطبيب",
-  rPatientD: "أدوية اليوم بالألوان والأرقام والرموز، مع شرح صوتي بضغطة واحدة.", rCareD: "إضافة الأدوية بالتصوير، ومتابعة الجرعات والكميات عن بُعد.", rClinicD: "الملف الدوائي الموحد، وكشف التعارضات والتكرار، واعتماد التعليمات.",
+  home: "الرئيسية", rPatient: "واجهة المريض", rCare: "واجهة المرافق", rPharm: "لوحة الصيدلي",
+  rPatientD: "أدوية اليوم بالألوان والأرقام والرموز، مع شرح صوتي بضغطة واحدة.", rCareD: "إضافة الأدوية بالتصوير، ومتابعة الجرعات والكميات عن بُعد.", rPharmD: "الملف الدوائي الموحد، وكشف التعارضات والتكرار، واعتماد التعليمات.",
   langBtn: "English", reset: "إعادة ضبط البيانات", resetQ: "هل تريد إعادة جميع البيانات إلى وضع البداية؟ ستُحذف كل التغييرات.", resetYes: "نعم، أعد الضبط", cancel: "إلغاء", resetDone: "أُعيدت البيانات إلى وضع البداية",
   hello: "مرحبًا يا", todayT: "أدويتي اليوم", reminders: "التذكيرات",
   morning: "الصباح", noon: "الظهر", evening: "المساء", prn: "عند الحاجة فقط", tapHint: "الضغط على الرمز الملوّن أو العلبة يشغّل شرح الدواء صوتيًا.",
@@ -94,12 +94,11 @@ ar: {
   assistNetErr: "تعذر تحميل المساعد الصوتي. تأكد من الاتصال بالإنترنت ثم أعد المحاولة.", retry: "إعادة المحاولة",
   missedTitle: "جرعة لم تُؤخذ في وقتها", missedTakeBtn: "سجّل الجرعة الآن", missedRemindBtn: "ذكّره الآن", missedHandled: "أُرسل التذكير", missedClosed: "انتهى يومها بلا تسجيل", missedTaken: "سُجّلت متأخرة",
   doctorNav: "الطبيب", doctorGate: "بوابة الطبيب", doctorGateD: "وصول آمن لملف المريض الدوائي عبر نفاذ، بموافقة صريحة وموثقة من المريض.",
-  nafathLogin: "الدخول عبر نفاذ", nafathNote: "محاكاة لخدمة نفاذ الوطنية الموحدة للتجربة — لا تُرسل أي بيانات.",
-  nafathId: "رقم الهوية الوطنية", nafathIdHint: "١٠ أرقام تبدأ بـ 1 أو 2", nafathIdBad: "رقم الهوية غير صحيح: 10 أرقام تبدأ بـ 1 أو 2", nafathIdNoMatch: "هذا الرقم غير مسجل في النظام لهذه الشخصية",
-  nafathContinue: "متابعة", nafathOpenApp: "افتح تطبيق نفاذ ووافق على الطلب بالرقم نفسه:", nafathWaiting: "بانتظار موافقتك في تطبيق نفاذ",
-  nafathExpiresIn: "ينتهي الطلب بعد", nafathSimPhone: "محاكاة تطبيق نفاذ — جوالك", nafathReqTitle: "طلبات التفويض", nafathReqBody: "تطبيق MedGuard Saudi يطلب التحقق من هويتك",
-  nafathApprove: "موافقة", nafathReject: "رفض", nafathRejected: "رُفض الطلب في تطبيق نفاذ ولم يتم الدخول.", nafathExpired: "انتهت صلاحية طلب التحقق. ابدأ من جديد.",
-  nafathOk: "تم التحقق من هويتك عبر نفاذ", nafathVerifiedChip: "موثّق عبر نفاذ", nafathLinked: "ملف مرتبط بالهوية الوطنية", idLast4: "ينتهي بـ", nafathLogout: "خروج من نفاذ",
+  nafathLogin: "الدخول عبر نفاذ", nafathNote: "محاكاة لخدمة نفاذ الوطنية الموحدة للتجربة — أي بيانات تُدخلها تُقبل ولا تُرسل لأي جهة.",
+  nafathId: "رقم الهوية الوطنية", nafathVerifiedChip: "موثّق عبر نفاذ", nafathLinked: "ملف مرتبط بالهوية الوطنية", idLast4: "ينتهي بـ", nafathLogout: "خروج من نفاذ",
+  loginName: "الاسم (اختياري)", loginIdAny: "أدخل أي رقم", loginAnyNote: "لا يوجد تحقق في هذه النسخة التجريبية: اترك الحقول فارغة أو أدخل أي بيانات، ويتم الدخول دائمًا.",
+  loginWelcome: "تم تسجيل الدخول بنجاح", logoutDone: "تم تسجيل الخروج",
+  loginPick: "اختر نوع الحساب لتسجيل الدخول:",
   myPatients: "مرضاي", docConsentActive: "موافقة نشطة", docConsentNone: "لا توجد موافقة", docConsentPending: "بانتظار موافقة المريض",
   docViewFile: "عرض الملف الدوائي", docRequestAccess: "طلب موافقة المريض", docRequested: "أُرسل الطلب إلى المريض وسيظهر له فورًا",
   docReadOnly: "عرض للقراءة فقط", docBack: "رجوع إلى مرضاي", docNoConsent: "لا يمكن عرض الملف إلا بموافقة المريض الصريحة الموثقة عبر نفاذ",
@@ -113,14 +112,14 @@ ar: {
   pendingReqT: "طلب وصول من طبيبك", pendingReqBody: "د. خالد العمري يطلب الوصول لملفك الدوائي (للقراءة فقط). الموافقة تتطلب توثيق هويتك عبر نفاذ أولًا.",
   reviewReqBtn: "مراجعة الطلب عبر نفاذ", declineReq: "رفض الطلب", declinedMsg: "رُفض طلب الطبيب",
   consentAuditT: "سجل الموافقة (تدقيق)", audit_granted: "منح الوصول", audit_revoked: "إلغاء الوصول", audit_requested: "طلب الطبيب الوصول", audit_declined: "رفض طلب الطبيب", audit_viewed: "عرض الطبيب الملف", audit_expired: "انتهت الموافقة تلقائيًا",
-  verifyBtn: "تحقق عبر نفاذ", patientVerified: "هويتك موثقة عبر نفاذ", demoIdHint: "هوية التجربة",
+  patientVerified: "هويتك موثقة عبر نفاذ",
   type_access_request: "طلب وصول الطبيب", type_consent_change: "تغيير في صلاحية الوصول"
 },
 en: {
   tagline: "One medication record for patient, caregiver and pharmacist, with a voice assistant that speaks Saudi Arabic.",
   demoNote: "Prototype for the Health Innovation Hackathon. All data is fictional.",
-  home: "Home", rPatient: "Patient", rCare: "Caregiver", rClinic: "Pharmacist & doctor",
-  rPatientD: "Today's medicines by colour, number and symbol, with spoken instructions.", rCareD: "Add medicines by photo, follow doses and quantities remotely.", rClinicD: "Unified record, interactions, duplicates and approval.",
+  home: "Home", rPatient: "Patient", rCare: "Caregiver", rPharm: "Pharmacist",
+  rPatientD: "Today's medicines by colour, number and symbol, with spoken instructions.", rCareD: "Add medicines by photo, follow doses and quantities remotely.", rPharmD: "Unified record, interactions, duplicates and approval.",
   langBtn: "عربي", reset: "Reset data", resetQ: "Reset all data to the starting state? Your changes will be lost.", resetYes: "Yes, reset", cancel: "Cancel", resetDone: "Data reset",
   hello: "Welcome,", todayT: "Today's medicines", reminders: "Reminders",
   morning: "Morning", noon: "Afternoon", evening: "Evening", prn: "Only when needed", tapHint: "Tap the coloured symbol to hear about the medicine.",
@@ -177,12 +176,11 @@ en: {
   assistNetErr: "Could not load the voice assistant. Check your connection and try again.", retry: "Retry",
   missedTitle: "A dose was not taken on time", missedTakeBtn: "Record dose now", missedRemindBtn: "Remind now", missedHandled: "Reminder sent", missedClosed: "Day ended without a dose", missedTaken: "Recorded late",
   doctorNav: "Doctor", doctorGate: "Doctor portal", doctorGateD: "Secure access to the patient's medication record via Nafath, with the patient's explicit consent.",
-  nafathLogin: "Sign in with Nafath", nafathNote: "Simulation of the national Nafath service for the demo — no data is sent anywhere.",
-  nafathId: "National ID", nafathIdHint: "10 digits starting with 1 or 2", nafathIdBad: "Invalid national ID: 10 digits starting with 1 or 2", nafathIdNoMatch: "This ID is not registered in the system for this profile",
-  nafathContinue: "Continue", nafathOpenApp: "Open the Nafath app and approve the request with the same number:", nafathWaiting: "Waiting for your approval in the Nafath app",
-  nafathExpiresIn: "Request expires in", nafathSimPhone: "Nafath app simulation — your phone", nafathReqTitle: "Authorization requests", nafathReqBody: "MedGuard Saudi requests identity verification",
-  nafathApprove: "Approve", nafathReject: "Decline", nafathRejected: "The request was declined in the Nafath app. Sign-in failed.", nafathExpired: "The verification request expired. Start again.",
-  nafathOk: "Your identity was verified via Nafath", nafathVerifiedChip: "Nafath verified", nafathLinked: "Record linked to national ID", idLast4: "ends with", nafathLogout: "Sign out",
+  nafathLogin: "Sign in with Nafath", nafathNote: "Simulation of the national Nafath service for the demo — any details you enter are accepted and nothing is sent anywhere.",
+  nafathId: "National ID", nafathVerifiedChip: "Nafath verified", nafathLinked: "Record linked to national ID", idLast4: "ends with", nafathLogout: "Sign out",
+  loginName: "Name (optional)", loginIdAny: "Enter any number", loginAnyNote: "No verification in this demo: leave the fields empty or enter anything — sign-in always succeeds.",
+  loginWelcome: "Signed in successfully", logoutDone: "Signed out",
+  loginPick: "Pick an account type to sign in:",
   myPatients: "My patients", docConsentActive: "Active consent", docConsentNone: "No consent", docConsentPending: "Awaiting patient consent",
   docViewFile: "View medication record", docRequestAccess: "Request patient consent", docRequested: "Request sent to the patient — it appears to them instantly",
   docReadOnly: "Read-only view", docBack: "Back to my patients", docNoConsent: "The record can only be viewed with the patient's explicit Nafath-verified consent",
@@ -196,7 +194,7 @@ en: {
   pendingReqT: "Access request from your doctor", pendingReqBody: "Dr. Khalid Alomari requests access to your medication record (read-only). Approving requires verifying your identity via Nafath first.",
   reviewReqBtn: "Review request via Nafath", declineReq: "Decline request", declinedMsg: "The doctor's request was declined",
   consentAuditT: "Consent audit trail", audit_granted: "Access granted", audit_revoked: "Access revoked", audit_requested: "Doctor requested access", audit_declined: "Doctor's request declined", audit_viewed: "Doctor viewed the record", audit_expired: "Consent expired automatically",
-  verifyBtn: "Verify with Nafath", patientVerified: "Your identity is Nafath verified", demoIdHint: "Demo ID",
+  patientVerified: "Your identity is Nafath verified",
   type_access_request: "Doctor access request", type_consent_change: "Access permission change"
 }};
 const t = k => T[lang][k] ?? T.ar[k] ?? k;
@@ -517,27 +515,35 @@ function missedAlertBanner(p) {
   return `<div class="missed-banner ${isQuietHours() ? "quiet" : ""}" role="alert"><b>⏰ ${t("missedTitle")}</b>${rows}</div>`;
 }
 
-/* ---------- feature 10: Nafath identity verification, patient consent, doctor access ----------
-   A high-fidelity simulation of the national Nafath login (no backend yet):
-   (1) the user types a Saudi national ID (10 digits starting with 1 or 2),
-   (2) the service shows a two-digit verification number and waits,
-   (3) the SAME number appears inside a simulated phone running the Nafath app,
-   (4) approving there establishes a session (sessionStorage — per tab, like a
-   real browser session); rejecting or expiring reproduces the real failure
-   paths. Every attempt is persisted in db.nafath_requests for audit.
-   Doctor access to a patient record is gated by an explicit, revocable
+/* ---------- login gate (roles) + patient consent + doctor access ----------
+   The site ALWAYS opens on a login screen: the visitor picks a role
+   (patient / caregiver / pharmacist / doctor) and signs in through a
+   Nafath-styled simulation that deliberately performs NO verification in this
+   prototype — any name and any national ID are accepted (empty fields fall
+   back to the demo persona). The session lives in sessionStorage (per tab,
+   like a real browser session) and render() enforces it as a route guard:
+   without a session every hash renders the login screen; with a session only
+   the signed-in role's own home route is reachable — any other hash bounces
+   straight back to it. Each sign-in is persisted in db.nafath_requests for
+   audit. The signed-in patient session is what authorises consent actions;
+   doctor access to a patient record stays gated by an explicit, revocable
    patient consent modelled on FHIR R4 Consent (status + scope + period +
    provision) with a full audit trail on each record. Identity numbers are
    fictional demo data (data.js); only masked fragments are ever displayed. */
-const NAFATH_TTL = 90; // seconds a verification request stays open, like the real service
-const NAFATH_SESS = "mg_nafath_session";
-const nafathSession = () => { try { return JSON.parse(sessionStorage.getItem(NAFATH_SESS) || "null"); } catch (e) { return null; } };
-function setNafathSession(s) { try { s ? sessionStorage.setItem(NAFATH_SESS, JSON.stringify(s)) : sessionStorage.removeItem(NAFATH_SESS); } catch (e) {} }
+/* ---------- login gate: per-tab session (the sign-in IS the session) ---------- */
+const SESS_KEY = "mg_session";
+const ROLE_HOME = { patient: "patient", caregiver: "caregiver", pharmacist: "clinic", doctor: "doctor" };
+const ROLE_USER = { patient: "U1", caregiver: "U2", pharmacist: "U4", doctor: "U5" };
+const ROLE_LABEL = { patient: "rPatient", caregiver: "rCare", pharmacist: "rPharm", doctor: "doctorNav" };
+const appSession = () => { try { return JSON.parse(sessionStorage.getItem(SESS_KEY) || "null"); } catch (e) { return null; } };
+function setSession(s) { try { s ? sessionStorage.setItem(SESS_KEY, JSON.stringify(s)) : sessionStorage.removeItem(SESS_KEY); } catch (e) {} }
 const maskId = id => id ? "••••••" + String(id).slice(-4) : "";
-const validSaudiId = v => /^[12]\d{9}$/.test(String(v || "").trim());
-const mmss = sec => Math.floor(sec / 60) + ":" + pad(sec % 60);
-const doctorSession = () => { const s = nafathSession(); return s && s.role === "doctor" ? s : null; };
-const patientSessionValid = pid => { const s = nafathSession(); return !!(s && s.role === "patient" && s.patientId === pid); };
+const doctorSession = () => { const s = appSession(); return s && s.role === "doctor" ? s : null; };
+// The patient view is fixed to the demo persona (PT1), so any patient session
+// authorises the patient-side consent actions for the record being viewed.
+const patientSessionValid = pid => { const s = appSession(); return !!(s && s.role === "patient"); };
+const personaUser = role => byId("users", ROLE_USER[role]);
+const roleLabel = role => t(ROLE_LABEL[role] || "home");
 
 // Lazily flip active consents past their end date (idempotent; render() saves only on change).
 function syncConsents() {
@@ -560,127 +566,6 @@ function consentFor(pid) {
 
 const nafathShield = (s = 44) => `<svg width="${s}" height="${s}" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2l12 4.5v9c0 7.3-5 12.6-12 14.5C9 28.1 4 22.8 4 15.5v-9z" fill="currentColor"/><path d="M11 16.2l3.4 3.4L21.5 12" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
-// Flow state lives in S.naf; the modal is rebuilt per step (id → wait → ok/rejected/expired).
-// The countdown updates a single span so re-renders never steal focus, and the timer is
-// always cleared by closeModal() → nfAbort().
-function nfAbort() {
-  if (!S.naf) return;
-  if (S.naf.step === "wait") nfRequestRecord(S.naf.reqId, { status: "cancelled", closed_at: nowISO() }); // abandoned attempt: still audited to a terminal state
-  clearInterval(S.naf.timer);
-  S.naf = null;
-}
-
-// Transition a pending verification request; double actions (stale double-click,
-// second tab) can only close it once — later calls are no-ops.
-function nfRequestRecord(reqId, patch) {
-  const r = (db.nafath_requests || []).find(x => x.id === reqId);
-  if (r && r.status === "pending") { Object.assign(r, patch); save(); }
-}
-
-function renderNafathModal() {
-  const n = S.naf; if (!n) return;
-  const who = n.role === "doctor" ? byId("users", "U5") : byId("patients", n.patientId);
-  const stepOf = k => `<span class="nf-steps" aria-hidden="true">${[1, 2, 3].map(i => `<i class="${k >= i ? "on" : ""}"></i>`).join("")}</span>`;
-  if (n.step === "id") {
-    openModal(`<div class="nf-head">${nafathShield(52)}<div><b class="nf-brand">نفاذ</b><p class="small muted">${t("nafathNote")}</p></div></div>
-    <h2>${t("nafathLogin")}</h2>
-    <label class="field">${t("nafathId")}<input id="nf-id" inputmode="numeric" maxlength="10" dir="ltr" placeholder="1XXXXXXXXX" autocomplete="off"></label>
-    <p class="small muted">${t("nafathIdHint")} · ${t("demoIdHint")}: <bdi dir="ltr"><b>${esc(who && who.national_id || "")}</b></bdi></p>
-    <p class="err" id="nf-err"></p>
-    ${stepOf(1)}
-    <div class="row"><button class="btn" data-act="nf-continue">${t("nafathContinue")}</button><button class="btn ghost" data-act="close">${t("cancel")}</button></div>`);
-    const inp = document.getElementById("nf-id"); inp && inp.focus();
-    return;
-  }
-  if (n.step === "wait") {
-    // Safety guard: hidden/background tabs throttle timers, so any re-render of
-    // the wait step also enforces the deadline (time-based, not tick-count-based).
-    if (Date.now() >= n.deadline) { nfRequestRecord(n.reqId, { status: "expired", closed_at: nowISO() }); n.step = "expired"; return renderNafathModal(); }
-    const left = Math.max(0, Math.ceil((n.deadline - Date.now()) / 1000));
-    openModal(`<h2>${t("nafathLogin")}</h2>
-    <p class="nf-wait-msg">${t("nafathOpenApp")}</p>
-    <div class="nf-code" dir="ltr">${n.code}</div>
-    <p class="nf-wait">⏳ ${t("nafathWaiting")} <span class="nf-count">${t("nafathExpiresIn")} <b id="nf-count" dir="ltr">${mmss(left)}</b></span></p>
-    ${stepOf(2)}
-    <div class="nf-phone" role="group" aria-label="${esc(t("nafathSimPhone"))}">
-      <div class="nf-phone-top"><span class="nf-dot"></span><span class="nf-dot"></span><b>نفاذ Nafath</b></div>
-      <div class="nf-phone-body">
-        <p class="nf-app-title">${t("nafathReqTitle")}</p>
-        <div class="nf-req">
-          <b>MedGuard Saudi</b>
-          <p class="small">${t("nafathReqBody")}</p>
-          <p class="small nf-req-id">${esc(who ? (lang === "ar" ? who.name_ar : who.name_en) : "")} · <span dir="ltr">${esc(maskId(n.nationalId))}</span></p>
-          <div class="nf-req-code" dir="ltr">${n.code}</div>
-          <div class="row"><button class="btn nf-ok" data-act="nf-approve">${t("nafathApprove")}</button><button class="btn ghost nf-no" data-act="nf-reject">${t("nafathReject")}</button></div>
-        </div>
-      </div>
-    </div>`);
-    // Focus the verification code, NOT the approve button (openModal focuses the
-    // first button): a stray Enter must never authorize the request.
-    const cdEl = modal.querySelector(".nf-code"); if (cdEl) { cdEl.setAttribute("tabindex", "-1"); cdEl.focus(); }
-    return;
-  }
-  if (n.step === "ok") {
-    openModal(`<div class="nf-done"><div class="nf-done-ic">${nafathShield(64)}</div><h2>${t("nafathOk")}</h2><p class="muted">${esc(who ? (lang === "ar" ? who.name_ar : who.name_en) : "")} · <span dir="ltr">${esc(maskId(n.nationalId))}</span></p></div>`);
-    return;
-  }
-  openModal(`<h2 class="nf-fail-t">${n.step === "rejected" ? "🚫 " + t("nafathRejected") : "⌛ " + t("nafathExpired")}</h2>
-  <div class="row"><button class="btn" data-act="nf-restart">${t("retry")}</button><button class="btn ghost" data-act="close">${t("cancel")}</button></div>`);
-}
-
-function nfStartWait(role, patientId, nationalId) {
-  const code = 10 + Math.floor(Math.random() * 90);
-  const req = { id: uid("NF"), role, patient_id: role === "patient" ? patientId : null, national_id_last4: String(nationalId).slice(-4), code, status: "pending", created_at: nowISO(), closed_at: null };
-  (db.nafath_requests = db.nafath_requests || []).push(req); save();
-  S.naf = { role, patientId, step: "wait", code, nationalId, reqId: req.id, deadline: Date.now() + NAFATH_TTL * 1000, timer: null };
-  S.naf.timer = setInterval(() => {
-    const n = S.naf; if (!n || n.step !== "wait") { if (n) clearInterval(n.timer); return; }
-    const left = Math.ceil((n.deadline - Date.now()) / 1000);
-    if (left <= 0) { nfRequestRecord(n.reqId, { status: "expired", closed_at: nowISO() }); clearInterval(n.timer); n.step = "expired"; renderNafathModal(); return; }
-    const el = document.getElementById("nf-count"); if (el) el.textContent = mmss(left);
-  }, 500);
-  renderNafathModal();
-}
-
-// Approving inside the simulated phone completes the handshake: the request is
-// audited, the session is stored (sessionStorage), and for patients the record
-// is linked to the verified national ID (national_id_verified + timestamp).
-function nfFinishOk() {
-  const n = S.naf; if (!n) return;
-  nfRequestRecord(n.reqId, { status: "approved", closed_at: nowISO() });
-  clearInterval(n.timer);
-  n.step = "ok";
-  if (n.role === "doctor") {
-    setNafathSession({ role: "doctor", userId: "U5", national_id: n.nationalId, verified_at: nowISO(), method: "nafath_simulated" });
-  } else {
-    const p = byId("patients", n.patientId);
-    if (p) { p.national_id_verified = true; p.nafath_verified_at = nowISO(); save(); }
-    const u = db.users.find(x => x.role === "patient" && x.patient_id === n.patientId);
-    setNafathSession({ role: "patient", patientId: n.patientId, userId: u ? u.id : null, national_id: n.nationalId, verified_at: nowISO(), method: "nafath_simulated" });
-  }
-  renderNafathModal();
-  setTimeout(() => {
-    const still = S.naf && S.naf.step === "ok";
-    nfAbort();
-    if (still) { closeModal(); toast(t("nafathOk")); if (typeof n.onSuccess === "function") n.onSuccess(); else render(); }
-  }, 1500);
-}
-
-function openNafathFlow(role, patientId, onSuccess) {
-  nfAbort();
-  S.naf = { role, patientId, step: "id", onSuccess, timer: null };
-  renderNafathModal();
-}
-
-/* ---------- feature 10: doctor portal (consent-gated) ---------- */
-function nafathGateCard() {
-  const u5 = byId("users", "U5");
-  return `<section class="card nafath">${nafathShield(72)}<h1>${t("doctorGate")}</h1>
-  <p class="muted">${t("doctorGateD")}</p><p class="small muted">${t("nafathNote")}</p>
-  <button class="btn big" data-act="nf-login">${t("nafathLogin")}</button>
-  <p class="small muted">${t("demoIdHint")}: <bdi dir="ltr"><b>${esc(u5 && u5.national_id || "")}</b></bdi>${u5 && u5.license_no ? " · " + esc(u5.license_no) : ""}</p></section>`;
-}
-
 function consentChip(pid) {
   if (consentFor(pid)) return `<span class="chip ok">✓ ${t("docConsentActive")}</span>`;
   const pend = (db.access_requests || []).find(r => r.patient_id === pid && r.status === "pending");
@@ -692,7 +577,7 @@ function doctorHome(s) {
   const u5 = byId("users", "U5");
   const cards = db.patients.map(p => `<article class="card doc-pt"><div class="row"><div><h3>${esc(L(p, "name"))}</h3><p class="muted small">${p.age} ${t("years")} · ${esc((L(p, "conditions") || []).slice(0, 2).join("، "))}</p></div><span class="sp">${consentChip(p.id)}</span></div>
   <div class="row" style="margin-top:12px">${consentFor(p.id) ? `<button class="btn" data-act="doc-view" data-p="${p.id}">${t("docViewFile")}</button>` : (db.access_requests || []).some(r => r.patient_id === p.id && r.status === "pending") ? `<span class="small muted">⏳ ${t("docConsentPending")}</span>` : `<button class="btn ghost" data-act="doc-request" data-p="${p.id}">${t("docRequestAccess")}</button>`}</div></article>`).join("");
-  return `<section class="card nf-session"><div class="row">${nafathShield(30)}<div><b>${esc(L(u5, "name"))}</b><p class="small muted">${t("nafathVerifiedChip")} · ${t("idLast4")} <bdi dir="ltr">${esc(String(s.national_id || "").slice(-4))}</bdi>${u5 && u5.license_no ? " · " + esc(u5.license_no) : ""}</p></div><button class="btn ghost sp" data-act="nf-logout">${t("nafathLogout")}</button></div></section>
+  return `<section class="card nf-session"><div class="row">${nafathShield(30)}<div><b>${esc(L(u5, "name"))}</b><p class="small muted">${t("nafathVerifiedChip")} · ${u5 && u5.license_no ? " · " + esc(u5.license_no) : ""}${s.national_id ? ` · <bdi dir="ltr">${esc(maskId(s.national_id))}</bdi>` : ""}</p></div><button class="btn ghost sp" data-act="logout">${t("nafathLogout")}</button></div></section>
   <h2 style="margin:18px 0 12px">${t("myPatients")}</h2><div class="list">${cards}</div>`;
 }
 
@@ -735,7 +620,7 @@ function doctorFile(p) {
 
 function vDoctor() {
   const s = doctorSession();
-  if (!s) return nafathGateCard();
+  if (!s) return ""; // unreachable: the route guard guarantees a doctor session on #doctor
   if (S.docView) {
     const p = byId("patients", S.docView);
     if (p && consentFor(p.id)) return doctorFile(p);
@@ -747,9 +632,7 @@ function vDoctor() {
 /* ---------- feature 10: consent lifecycle ---------- */
 function grantConsent(pid, days) {
   const p = byId("patients", pid); if (!p) return;
-  // Granting is an identity-bound action: without a live patient Nafath session,
-  // start the verification flow instead of granting.
-  if (!patientSessionValid(pid)) { openNafathFlow("patient", pid, () => render()); return; }
+  // Authorised by the signed-in patient session from the login gate.
   // One active consent per (patient, doctor) pair: a second grant (two verified
   // tabs) must not create a duplicate that survives a later revoke.
   if (consentFor(pid)) return;
@@ -768,8 +651,7 @@ function grantConsent(pid, days) {
 }
 
 function revokeConsent(pid) {
-  // Revoke is identity-bound too (symmetric with grant per the feature brief).
-  if (!patientSessionValid(pid)) { openNafathFlow("patient", pid, () => render()); return; }
+  // Authorised by the signed-in patient session from the login gate.
   // Revoke ALL active consents for the pair — never leave a second record
   // keeping the doctor's access alive after the patient pulled the plug.
   const actives = (db.consents || []).filter(c => c.patient_id === pid && c.doctor_id === "U5" && c.status === "active");
@@ -801,18 +683,19 @@ function closeAccessRequests(pid, status, by) {
 
 // Patient-side card inside pToday: Nafath verification, doctor access request,
 // grant (with scope + duration), revoke, and the audit trail.
+// Patient-side card inside pToday: doctor access request, grant (with scope +
+// duration), revoke, and the audit trail. The patient signed in through the
+// login gate, so consent actions are authorised by that session directly —
+// there is no second in-page verification step any more.
 function patientConsentCard(p) {
-  const s = nafathSession(), verified = patientSessionValid(p.id);
+  const s = appSession();
   const c = consentFor(p.id);
   const req = (db.access_requests || []).find(r => r.patient_id === p.id && r.status === "pending");
   const badge = `<div class="row">${nafathShield(30)}<b class="nf-brand">نفاذ</b></div>`;
-  const verLine = verified ? `<p><span class="chip ok">✓ ${t("patientVerified")}</span> <span class="small muted">${t("idLast4")} <bdi dir="ltr">${esc(String(s.national_id || "").slice(-4))}</bdi></span></p>` : "";
-  const reqBox = req && !c ? `<div class="consent-req" role="alert"><b>🔔 ${t("pendingReqT")}</b><p class="small">${t("pendingReqBody")}</p>${verified ? "" : `<div class="row"><button class="btn" data-act="pt-verify">${t("reviewReqBtn")}</button><button class="btn ghost" data-act="pt-decline">${t("declineReq")}</button></div>`}</div>` : "";
+  const verLine = `<p><span class="chip ok">✓ ${t("patientVerified")}</span>${s && s.national_id ? ` <span class="small muted">${t("idLast4")} <bdi dir="ltr">${esc(maskId(s.national_id))}</bdi></span>` : ""}</p>`;
+  const reqBox = req && !c ? `<div class="consent-req" role="alert"><b>🔔 ${t("pendingReqT")}</b><p class="small">${t("pendingReqBody")}</p></div>` : "";
   let body;
-  if (!verified) {
-    body = `<p class="muted">${t("consentIntro")}</p>${reqBox}
-    <div class="row" style="margin-top:12px"><button class="btn big" data-act="pt-verify">${t("verifyBtn")}</button></div>`;
-  } else if (c) {
+  if (c) {
     const audit = (c.audit || []).slice(-6).reverse().map(x => `<li><span class="chip gray">${esc(t("audit_" + x.action))}</span> <span class="small muted">${dateLabel(x.at)} · ${timeLabel(x.at.slice(11, 16))}</span></li>`).join("");
     body = `${verLine}
     <div class="facts" style="margin-top:10px"><span><b>${t("consentActive")}: ${dateLabel(c.expires_at)}</b></span><span>${t("consentScope")}: ${t("scopeMeds")} · ${t("scopeLogs")}</span><span>${t("readOnlyNote")}</span></div>
@@ -829,13 +712,13 @@ function patientConsentCard(p) {
 }
 
 /* ---------- state + ui helpers ---------- */
-const S = { pTab: "today", cTab: "home", kTab: "profile", kPatient: "PT1", patientId: "PT1", scan: null, countFor: null, err: {}, docView: null };
+const S = { pTab: "today", cTab: "home", kTab: "profile", kPatient: "PT1", patientId: "PT1", scan: null, countFor: null, err: {}, docView: null, loginRole: null };
 const route = () => { const h = (location.hash || "#home").slice(1); return ["home", "patient", "caregiver", "clinic", "doctor"].includes(h) ? h : "home"; };
 let toastTimer;
 function toast(msg) { const el = document.getElementById("toast"); el.textContent = msg; el.classList.add("on"); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("on"), 3200); }
 const modal = document.getElementById("modal");
 function openModal(html) { modal.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${html}</div>`; modal.hidden = false; const b = modal.querySelector("button"); b && b.focus(); }
-function closeModal() { modal.hidden = true; modal.innerHTML = ""; nfAbort(); try { stopAudio(); } catch (e) {} }
+function closeModal() { modal.hidden = true; modal.innerHTML = ""; try { stopAudio(); } catch (e) {} }
 const tabBar = (key, items) => `<div class="tabs" role="tablist">${items.map(([v, label]) => `<button role="tab" aria-selected="${S[key] === v}" class="${S[key] === v ? "on" : ""}" data-act="tab" data-k="${key}" data-v="${v}">${label}</button>`).join("")}</div>`;
 const sevChip = s => `<span class="chip ${s}">${t("sev_" + s)}</span>`;
 const statusChip = s => `<span class="chip ${s === "approved" ? "ok" : s === "rejected" ? "gray" : "medium"}">${t("status_" + s)}</span>`;
@@ -843,19 +726,56 @@ const userName = id => { const u = byId("users", id); return u ? L(u, "name") : 
 const byLabel = r => t("by_" + r) || r;
 
 function renderTop(r) {
-  const nav = [["home", t("home")], ["patient", t("rPatient")], ["caregiver", t("rCare")], ["clinic", t("rClinic")], ["doctor", t("doctorNav")]];
+  // Role isolation: the top bar never offers other roles. Signed in, it shows
+  // only the session chip (entered name or the demo persona, role, masked ID)
+  // plus a sign-out button; signed out, it shows nothing but the brand.
+  const s = appSession();
+  const chip = s ? `<span class="chip sess">${nafathShield(18)}<span>${esc(s.name || (personaUser(s.role) ? L(personaUser(s.role), "name") : ""))}</span>· ${esc(roleLabel(s.role))}${s.national_id ? ` · <bdi dir="ltr">${esc(maskId(s.national_id))}</bdi>` : ""}</span>` : "";
   document.getElementById("top").innerHTML = `<a class="logo" href="#home"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2l12 4.5v9c0 7.3-5 12.6-12 14.5C9 28.1 4 22.8 4 15.5v-9z" fill="#0E6B63"/><rect x="10" y="12" width="12" height="8" rx="4" fill="#fff"/><path d="M16 12h2a4 4 0 0 1 0 8h-2z" fill="#F2B84B"/></svg>MedGuard Saudi</a>
-  <nav class="nav">${nav.map(([h, l]) => `<a href="#${h}" class="${r === h ? "on" : ""}">${l}</a>`).join("")}</nav>
-  <button class="tbtn" data-act="lang">${t("langBtn")}</button><button class="tbtn" data-act="reset">${t("reset")}</button>`;
+  <nav class="nav">${chip}</nav>
+  <button class="tbtn" data-act="lang">${t("langBtn")}</button><button class="tbtn" data-act="reset">${t("reset")}</button>${s ? `<button class="tbtn" data-act="logout">${t("nafathLogout")}</button>` : ""}`;
 }
 
-/* ---------- home ---------- */
-function vHome() {
+/* ---------- login gate: the first screen everyone sees ---------- */
+function vLogin() {
   const m1 = byId("patient_meds", "M1") || { color: "#2563EB", number: 1, symbol: "circle" };
-  const roles = [["patient", t("rPatient"), userName("U1"), t("rPatientD")], ["caregiver", t("rCare"), userName("U2"), t("rCareD")], ["clinic", t("rClinic"), userName("U4"), t("rClinicD")], ["doctor", t("doctorGate"), userName("U5"), t("doctorGateD")]];
+  const roles = [
+    ["patient", t("rPatient"), userName("U1"), t("rPatientD")],
+    ["caregiver", t("rCare"), userName("U2"), t("rCareD")],
+    ["pharmacist", t("rPharm"), userName("U4"), t("rPharmD")],
+    ["doctor", t("doctorGate"), userName("U5"), t("doctorGateD")]
+  ];
   return `<section class="hero"><div><h1>MedGuard Saudi</h1><p class="lead">${t("tagline")}</p><p class="small">${t("demoNote")}</p></div>
   <div class="hero-pic">${boxSVG(byId("drug_catalog", "D01"), m1)}</div></section>
-  <section class="roles">${roles.map(([h, n, who, d]) => `<a class="role" href="#${h}"><h2>${n}</h2><span class="who">${esc(who)}</span><p class="muted">${d}</p></a>`).join("")}</section>`;
+  <p class="hint" style="margin-top:22px">${t("loginPick")}</p>
+  <section class="roles">${roles.map(([role, n, who, d]) => `<button class="role ${S.loginRole === role ? "on" : ""}" data-act="login-pick" data-role="${role}"><h2>${n}</h2><span class="who">${esc(who)}</span><p class="muted">${d}</p></button>`).join("")}</section>
+  ${S.loginRole ? loginForm(S.loginRole) : ""}`;
+}
+// The prototype deliberately performs NO verification: any name and any ID are
+// accepted, and empty fields fall back to the demo persona of the chosen role.
+function loginForm(role) {
+  const u = personaUser(role);
+  return `<section class="card login-form"><div class="nf-head">${nafathShield(40)}<div><b class="nf-brand">نفاذ</b><p class="small muted">${t("nafathNote")}</p></div></div>
+  <h2>${t("nafathLogin")} — ${esc(roleLabel(role))}</h2>
+  <label class="field">${t("loginName")}<input id="lg-name" maxlength="60" placeholder="${esc(u ? L(u, "name") : "")}"></label>
+  <label class="field">${t("nafathId")}<input id="lg-id" inputmode="numeric" maxlength="20" dir="ltr" placeholder="${esc(t("loginIdAny"))}" autocomplete="off"></label>
+  <p class="small muted">${t("loginAnyNote")}</p>
+  <div class="row"><button class="btn big" data-act="login-go" data-role="${role}">${t("nafathLogin")}</button><button class="btn ghost" data-act="login-cancel">${t("cancel")}</button></div></section>`;
+}
+function doLogin(role, name, nid) {
+  const u = personaUser(role);
+  (db.nafath_requests = db.nafath_requests || []).push({ id: uid("NF"), role, national_id_last4: String(nid || "").slice(-4), status: "approved", method: "login_open_sim", created_at: nowISO(), closed_at: nowISO() });
+  setSession({ role, name: String(name || "").trim() || (u ? L(u, "name") : ""), national_id: String(nid || "").trim(), at: nowISO() });
+  S.loginRole = null; S.docView = null;
+  save(); toast(t("loginWelcome"));
+  location.hash = ROLE_HOME[role];
+  render();
+}
+function logout() {
+  setSession(null); S.loginRole = null; S.docView = null;
+  toast(t("logoutDone"));
+  location.hash = "home";
+  render();
 }
 
 /* ---------- patient ---------- */
@@ -1083,7 +1003,7 @@ function vClinic() {
   const cnt = s => list.find(x => x.p.id === p.id).al.filter(a => a.severity === s).length;
   const pend = medsOf(p.id).filter(m => m.status === "pending_review").length;
   const views = { profile: kProfile, alerts: kAlerts, check: kCheck, approve: kApprove };
-  return `<div class="row" style="margin-bottom:16px"><div><h1>${t("rClinic")}</h1><p class="muted">${esc(userName("U4"))} · ${t("systemNote")}</p></div></div>
+  return `<div class="row" style="margin-bottom:16px"><div><h1>${t("rPharm")}</h1><p class="muted">${esc(userName("U4"))} · ${t("systemNote")}</p></div></div>
   <div class="clin"><aside class="list" aria-label="${t("patients")}">${list.map(x => `<button class="pt ${x.p.id === p.id ? "on" : ""}" data-act="kpt" data-p="${x.p.id}"><b>${esc(L(x.p, "name"))}</b><span class="small muted">${x.p.age} ${t("years")} · ${esc((L(x.p, "conditions") || []).slice(0, 2).join("، "))}</span>
   <span class="row" style="gap:6px">${["high", "medium", "low"].map(s => { const n = x.al.filter(a => a.severity === s).length; return n ? `<span class="chip ${s}">${n} ${t("sev_" + s)}</span>` : ""; }).join("")}${x.pend ? `<span class="chip">${x.pend} ${t("pendingCount")}</span>` : ""}${x.rq ? `<span class="chip ok">${t("reviewReq")}</span>` : ""}</span></button>`).join("")}</aside>
   <section><div class="card"><h2>${esc(L(p, "name"))}</h2><div class="facts" style="margin-top:8px"><span><b>${p.age}</b> ${t("years")} · ${t(p.gender)}</span><span>${t("egfr")}: <b>eGFR ${p.egfr}</b></span><span>${t("allergies")}: <b>${esc((L(p, "allergies") || []).join("، "))}</b></span><span>${t("caregiver")}: <b>${esc(userName(p.caregiver_id))}</b></span></div><p class="small" style="margin-top:6px">${esc((L(p, "conditions") || []).join(" · "))}</p></div>
@@ -1290,19 +1210,27 @@ function endAssistSession() {
 }
 
 function render() {
+  // Login gate + role isolation (route guard): with no session every hash
+  // shows the login screen; with a session only the signed-in role's home
+  // route is allowed and any other hash bounces straight back to it. The
+  // redirect fires hashchange, which re-enters render() with the right route.
+  const sess = appSession();
+  const dest = sess ? ROLE_HOME[sess.role] : "home";
+  const r0 = route();
+  if (r0 !== dest) { location.hash = dest; return; }
   document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
   // Feature 8: reconcile missed-dose alerts before building the DOM, so the
   // caregiver banner always reflects the latest dose events. save() only fires
   // when sync actually changed something (idempotent, no cross-tab loop).
   const missedChanged = syncMissedAlerts();
   const consentChanged = syncConsents();
-  const r = route(); renderTop(r);
+  const r = r0; renderTop(r);
   const app = document.getElementById("app"); app.className = "view-" + r;
   const p = r === "patient" ? byId("patients", S.patientId) : null;
   // Assistant screen is active only inside the patient view, after caregiver consent.
   const onAssist = !!p && !!p.caregiver_consent && S.pTab === "assistant";
   const wasAssist = !document.getElementById("assist-view").hidden;
-  app.innerHTML = r === "patient" ? vPatient() : r === "caregiver" ? vCare() : r === "clinic" ? vClinic() : r === "doctor" ? vDoctor() : vHome();
+  app.innerHTML = r === "patient" ? vPatient() : r === "caregiver" ? vCare() : r === "clinic" ? vClinic() : r === "doctor" ? vDoctor() : vLogin();
   if (missedChanged || consentChanged) save();
   app.classList.toggle("view-assist", onAssist);
   const av = document.getElementById("assist-view");
@@ -1328,7 +1256,7 @@ function onRemote() {
 try { bc = new BroadcastChannel("medguard"); bc.onmessage = onRemote; } catch (e) {}
 window.addEventListener("storage", e => { if (e.key === KEY && !bc) onRemote(); });
 window.addEventListener("hashchange", () => { window.scrollTo(0, 0); render(); });
-document.addEventListener("keydown", e => { if (e.key === "Escape" && !modal.hidden) closeModal(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !modal.hidden) closeModal(); if (e.key === "Enter" && (e.target.id === "lg-name" || e.target.id === "lg-id")) { const b = document.querySelector('[data-act="login-go"]'); b && b.click(); } });
 modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
 document.addEventListener("change", e => {
   if (e.target.id === "psel") { S.patientId = e.target.value; render(); }
@@ -1413,27 +1341,16 @@ else if (a === "appt-remind") { save(); toast(t("apptReminded")); }
 
   else if (a === "approve") approve(mid);
   else if (a === "reject") reject(mid);
-  /* ---------- feature 10: Nafath flow + doctor portal + patient consent ---------- */
-  else if (a === "nf-login") openNafathFlow("doctor", S.patientId, () => render());
-  else if (a === "nf-continue") {
-    const n = S.naf; if (!n) return;
-    const v = val("nf-id");
-    const errEl = document.getElementById("nf-err");
-    if (!validSaudiId(v)) { if (errEl) errEl.textContent = t("nafathIdBad"); return; }
-    const target = n.role === "doctor" ? byId("users", "U5") : byId("patients", n.patientId);
-    if (!target || target.national_id !== v.trim()) { if (errEl) errEl.textContent = t("nafathIdNoMatch"); return; }
-    n.nationalId = v.trim(); nfStartWait(n.role, n.patientId, n.nationalId);
-  }
-  else if (a === "nf-approve") { if (S.naf && S.naf.step === "wait") nfFinishOk(); }
-  else if (a === "nf-reject") { if (S.naf && S.naf.step === "wait") { nfRequestRecord(S.naf.reqId, { status: "rejected", closed_at: nowISO() }); clearInterval(S.naf.timer); S.naf.step = "rejected"; renderNafathModal(); } }
-  else if (a === "nf-restart") { if (S.naf) { nfRequestRecord(S.naf.reqId, { status: "expired", closed_at: nowISO() }); clearInterval(S.naf.timer); S.naf.step = "id"; renderNafathModal(); } }
-  else if (a === "nf-logout") { setNafathSession(null); S.docView = null; render(); }
+  /* ---------- login gate (roles) + doctor portal + patient consent ---------- */
+  else if (a === "login-pick") { S.loginRole = b.dataset.role; render(); const el = document.getElementById("lg-name"); el && el.focus(); }
+  else if (a === "login-cancel") { S.loginRole = null; render(); }
+  else if (a === "login-go") doLogin(b.dataset.role, val("lg-name"), val("lg-id"));
+  else if (a === "logout") logout();
   // Doctor opens a consented record: the view itself is an audited event.
   else if (a === "doc-view") { const c = consentFor(b.dataset.p); if (c) { (c.audit = c.audit || []).push({ action: "viewed", at: nowISO(), by: "doctor", method: "nafath_simulated" }); save(); S.docView = b.dataset.p; } render(); }
   else if (a === "doc-back") { S.docView = null; render(); }
   else if (a === "doc-request") requestAccess(b.dataset.p);
-  else if (a === "pt-verify") openNafathFlow("patient", S.patientId, () => render());
-  else if (a === "pt-grant") { if (!patientSessionValid(S.patientId)) { openNafathFlow("patient", S.patientId, () => render()); return; } grantConsent(S.patientId, Number(val("cd-dur")) || 30); }
+  else if (a === "pt-grant") grantConsent(S.patientId, Number(val("cd-dur")) || 30);
   else if (a === "pt-revoke") openModal(`<h2>${t("revokeBtn")}</h2><p>${t("revokeQ")}</p><div class="row"><button class="btn danger" data-act="pt-revoke-yes">${t("revokeBtn")}</button><button class="btn ghost" data-act="close">${t("cancel")}</button></div>`);
   else if (a === "pt-revoke-yes") { closeModal(); revokeConsent(S.patientId); }
   else if (a === "pt-decline") { if ((db.access_requests || []).some(r => r.patient_id === S.patientId && r.status === "pending")) { closeAccessRequests(S.patientId, "declined", "patient"); save(); toast(t("declinedMsg")); render(); } }
