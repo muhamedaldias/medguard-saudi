@@ -13,6 +13,11 @@ const diffDays = (a, b) => Math.round((parseD(b) - parseD(a)) / 864e5);
 const nowHM = () => { const d = new Date(); return pad(d.getHours()) + ":" + pad(d.getMinutes()); };
 const nowISO = () => today() + "T" + nowHM() + ":00";
 const mins = hm => { const [h, m] = hm.split(":").map(Number); return h * 60 + m; };
+// Grace window after a scheduled dose time: the "I took it" button stays open
+// this long, then closes for good and the occurrence is recorded as missed.
+// One constant shared by doseState(), missedOccurrences() and the ticker so
+// the patient card, the caregiver banner and the doctor file always agree.
+const MISSED_GRACE_MIN = 60;
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const uid = p => p + Date.now().toString(36) + Math.floor(Math.random() * 1e4);
 
@@ -42,6 +47,9 @@ ar: {
   hello: "مرحبًا يا", todayT: "أدويتي اليوم", reminders: "التذكيرات",
   morning: "الصباح", noon: "الظهر", evening: "المساء", prn: "عند الحاجة فقط", tapHint: "الضغط على الرمز الملوّن أو العلبة يشغّل شرح الدواء صوتيًا.",
   takeIt: "أخذتها", taken: "أُخذت", late: "متأخرة", overdue: "فات موعدها", missedLbl: "فائتة", tookOne: "أخذت حبة", timesToday: "عدد المرات اليوم:",
+  rngMorning: "5:00 – 11:59 ص", rngNoon: "12:00 – 4:59 م", rngEvening: "5:00 م – 4:59 ص",
+  noticeTitle: "تنبيهات مواعيد الجرعات", noticeIn30: "بعد نصف ساعة", noticeNow: "حان موعد الدواء الآن",
+  missedNote: "أُغلق زر الجرعة بعد ساعة من موعدها وسُجّلت كجرعة فائتة لدى المرافق", takeOpens: "يُفتح زر «أخذتها» عند حلول الموعد",
   logged: "سُجّلت الجرعة بنجاح", tab1: "حبة", tabN: "حبات",
   listen: "استمع", share: "إرسال عبر واتساب", close: "إغلاق", instructions: "التعليمات", duration: "مدة العلاج", precautions: "الاحتياطات", ingredient: "المادة الفعالة", num: "رقم",
   askMe: "اسألني عن أدويتك", assistHint: "اضغط زر الاتصال وتحدّث. أفهم اللهجة السعودية.",
@@ -96,7 +104,7 @@ ar: {
   doctorNav: "الطبيب", doctorGate: "بوابة الطبيب", doctorGateD: "وصول آمن لملف المريض الدوائي عبر نفاذ، بموافقة صريحة وموثقة من المريض.",
   nafathLogin: "الدخول عبر نفاذ", nafathNote: "محاكاة لخدمة نفاذ الوطنية الموحدة للتجربة — أي بيانات تُدخلها تُقبل ولا تُرسل لأي جهة.",
   nafathId: "رقم الهوية الوطنية", nafathVerifiedChip: "موثّق عبر نفاذ", nafathLinked: "ملف مرتبط بالهوية الوطنية", idLast4: "ينتهي بـ", nafathLogout: "خروج من نفاذ",
-  loginName: "الاسم (اختياري)", loginIdAny: "أدخل أي رقم", loginAnyNote: "لا يوجد تحقق في هذه النسخة التجريبية: اترك الحقول فارغة أو أدخل أي بيانات، ويتم الدخول دائمًا.",
+  loginName: "الاسم (اختياري)", loginIdHint: "أدخل رقم الهوية (يبدأ بـ 1 أو 2)",
   loginWelcome: "تم تسجيل الدخول بنجاح", logoutDone: "تم تسجيل الخروج",
   loginPick: "اختر نوع الحساب لتسجيل الدخول:",
   myPatients: "مرضاي", docConsentActive: "موافقة نشطة", docConsentNone: "لا توجد موافقة", docConsentPending: "بانتظار موافقة المريض",
@@ -124,6 +132,9 @@ en: {
   hello: "Welcome,", todayT: "Today's medicines", reminders: "Reminders",
   morning: "Morning", noon: "Afternoon", evening: "Evening", prn: "Only when needed", tapHint: "Tap the coloured symbol to hear about the medicine.",
   takeIt: "I took it", taken: "Taken", late: "Late", overdue: "Missed time", missedLbl: "Missed", tookOne: "I took one", timesToday: "Today:",
+  rngMorning: "5:00 – 11:59 AM", rngNoon: "12:00 – 4:59 PM", rngEvening: "5:00 PM – 4:59 AM",
+  noticeTitle: "Dose reminders", noticeIn30: "In 30 minutes", noticeNow: "Medicine time now",
+  missedNote: "Dose closed an hour after its time and recorded as missed for the caregiver", takeOpens: "“I took it” unlocks at dose time",
   logged: "Dose recorded. Well done!", tab1: "tablet", tabN: "tablets",
   listen: "Listen", share: "Send on WhatsApp", close: "Close", instructions: "Instructions", duration: "Duration", precautions: "Precautions", ingredient: "Active ingredient", num: "No.",
   askMe: "Ask me about your medicines", assistHint: "Press the call button and speak.",
@@ -178,7 +189,7 @@ en: {
   doctorNav: "Doctor", doctorGate: "Doctor portal", doctorGateD: "Secure access to the patient's medication record via Nafath, with the patient's explicit consent.",
   nafathLogin: "Sign in with Nafath", nafathNote: "Simulation of the national Nafath service for the demo — any details you enter are accepted and nothing is sent anywhere.",
   nafathId: "National ID", nafathVerifiedChip: "Nafath verified", nafathLinked: "Record linked to national ID", idLast4: "ends with", nafathLogout: "Sign out",
-  loginName: "Name (optional)", loginIdAny: "Enter any number", loginAnyNote: "No verification in this demo: leave the fields empty or enter anything — sign-in always succeeds.",
+  loginName: "Name (optional)", loginIdHint: "Enter your ID number (starts with 1 or 2)",
   loginWelcome: "Signed in successfully", logoutDone: "Signed out",
   loginPick: "Pick an account type to sign in:",
   myPatients: "My patients", docConsentActive: "Active consent", docConsentNone: "No consent", docConsentPending: "Awaiting patient consent",
@@ -381,7 +392,10 @@ function dosesToday(pid) {
 function doseState(x) {
   if (x.log) return x.log.status;
   const late = mins(nowHM()) - mins(x.tm);
-  return late > 120 ? "overdue" : late >= -45 ? "due" : "upcoming";
+  // upcoming = before the scheduled time (live countdown, button locked),
+  // due = the open window, overdue = past the grace window (button closed,
+  // occurrence recorded as missed). Times come from the device clock.
+  return late > MISSED_GRACE_MIN ? "overdue" : late >= 0 ? "due" : "upcoming";
 }
 function logDose(mid, sch, override, by) {
   const m = byId("patient_meds", mid); if (!m) return;
@@ -441,6 +455,8 @@ const fmtDur = mt => {
   const hs = h ? h + " " + hr(h) : "", ms = (mm || !h) ? mm + " " + mn(mm) : "";
   return [hs, ms].filter(Boolean).join(" ");
 };
+// Live countdown label for a future dose, e.g. "02:45:09" (device clock).
+const fmtHMS = ms => { const s = Math.max(0, Math.floor(ms / 1000)); return pad(Math.floor(s / 3600)) + ":" + pad(Math.floor(s / 60) % 60) + ":" + pad(s % 60); };
 function prnState(m) {
   const logs = db.dose_logs.filter(l => l.patient_med_id === m.id && l.status !== "missed" && l.taken_at && l.taken_at.startsWith(today()));
   const doses = logs.length, maxD = m.max_daily_doses || null;
@@ -459,7 +475,6 @@ function prnState(m) {
    alerts (feature 7 rule). Without a backend this is an in-app simulation;
    a real deployment would push the same record over FCM, honouring the same
    quiet-hours rule recorded here for audit. */
-const MISSED_GRACE_MIN = 120; // aligns with doseState()'s "overdue" threshold
 const isQuietHours = (hm = nowHM()) => { const m = mins(hm); return m >= 22 * 60 || m < 7 * 60; };
 
 // Scheduled occurrences (non-PRN, approved) that are past the grace window
@@ -508,11 +523,54 @@ function missedAlertBanner(p) {
   const rows = open.map(a => {
     const m = byId("patient_meds", a.patient_med_id); if (!m || m.status !== "approved") return "";
     const d = drugOf(m);
-    return `<div class="row" style="margin-top:10px">${sticker(m, "md")}<div style="flex:1 1 200px"><b>${esc(L(d, "brand"))}</b><p class="small muted">${timeLabel(a.scheduled_at.slice(11, 16))}${a.status === "reminded" ? ` · ✓ ${t("missedHandled")}` : ""}</p></div>
+    return `<div class="row" style="margin-top:10px">${sticker(m, "md")}<div style="flex:1 1 200px"><b>${esc(L(d, "brand"))}</b><p class="small muted">${timeLabel(a.scheduled_at.slice(11, 16))} · ${tabsTxt(m.dose_tabs)}${a.status === "reminded" ? ` · ✓ ${t("missedHandled")}` : ""}</p></div>
     <button class="btn" data-act="missed-take" data-a="${a.id}">${t("missedTakeBtn")}</button>
     ${a.status === "new" ? `<button class="btn ghost" data-act="missed-remind" data-a="${a.id}">${t("missedRemindBtn")}</button>` : ""}</div>`;
   }).join("");
   return `<div class="missed-banner ${isQuietHours() ? "quiet" : ""}" role="alert"><b>⏰ ${t("missedTitle")}</b>${rows}</div>`;
+}
+
+/* ---------- dose reminders (in-app, feature: dose-time engine) ----------
+   Two reminders per scheduled occurrence, like mainstream medication apps:
+   half an hour before the dose time ("pre30") and again when the time
+   arrives ("due"). Records are deduped per occurrence + kind and stored in
+   db.dose_notices, so ANY tab (patient, caregiver, doctor) can run the sync
+   exactly once per event and every other tab sees the same state through
+   BroadcastChannel. Old days are pruned on each sync. Real push delivery to
+   a locked phone needs the backend phase; here delivery is an in-app toast
+   plus the persistent banner in the patient view. */
+function syncDoseNotices() {
+  let changed = false;
+  const ns = db.dose_notices = (db.dose_notices || []).filter(n => n.scheduled_at.slice(0, 10) >= today());
+  db.patients.forEach(p => dosesToday(p.id).forEach(x => {
+    if (x.log) return;
+    const late = mins(nowHM()) - mins(x.tm);
+    const kind = late >= 0 ? "due" : late >= -30 ? "pre30" : null;
+    if (!kind || ns.some(n => n.patient_med_id === x.m.id && n.scheduled_at === x.sch && n.kind === kind)) return;
+    ns.push({ id: uid("N"), patient_id: p.id, patient_med_id: x.m.id, scheduled_at: x.sch, kind, created_at: nowISO() });
+    changed = true;
+    // Toast once, from whichever tab created the record — but never on the
+    // signed-out login screen, where a floating toast would be confusing.
+    if (route() !== "home") toast(`🔔 ${kind === "pre30" ? t("noticeIn30") : t("noticeNow")}: ${L(drugOf(x.m), "brand")} — ${timeLabel(x.tm)}`);
+  }));
+  return changed;
+}
+
+// Patient-side reminders banner: only what is still relevant right now. A
+// "pre30" notice disappears at dose time (its "due" notice takes over), and
+// a "due" notice disappears once the dose is logged or its window closes.
+function noticeBanner(p) {
+  const ds = dosesToday(p.id);
+  const items = (db.dose_notices || []).filter(n => n.patient_id === p.id && n.scheduled_at.slice(0, 10) === today()).map(n => {
+    const x = ds.find(x => x.m.id === n.patient_med_id && x.sch === n.scheduled_at); if (!x) return "";
+    const late = mins(nowHM()) - mins(x.tm);
+    if (n.kind === "pre30" && (x.log || late >= 0)) return "";
+    if (n.kind === "due" && (x.log || late > MISSED_GRACE_MIN)) return "";
+    const d = drugOf(x.m);
+    return `<div class="row"><span class="chip medium">${n.kind === "pre30" ? "⏳ " + t("noticeIn30") : "⏰ " + t("noticeNow")}</span><b>${esc(L(d, "brand"))}</b><span class="sp">${timeLabel(x.tm)} · ${tabsTxt(x.m.dose_tabs)}</span></div>`;
+  }).filter(Boolean);
+  if (!items.length) return "";
+  return `<div class="notice-banner" role="status"><b>🔔 ${t("noticeTitle")}</b>${items.join("")}</div>`;
 }
 
 /* ---------- login gate (roles) + patient consent + doctor access ----------
@@ -601,7 +659,7 @@ function doctorFile(p) {
   const missed7 = (db.missed_alerts || []).filter(a => a.patient_id === p.id && a.scheduled_at >= from).length;
   const openAlerts = alertsOf(p.id).filter(a => a.status === "new").length;
   const rows = ms.map(m => { const d = drugOf(m); return `<tr><td>${sticker(m, "sm")}</td><td><b>${esc(L(d, "brand"))}</b></td><td>${esc(ingName(d.active_ingredient))}</td><td><bdi dir="ltr">${esc(d.strength)}</bdi></td><td>${m.status === "approved" ? `${tabsTxt(m.dose_tabs)}${SEP()}${schedTxt(m)}` : "—"}</td><td>${statusChip(m.status)}</td></tr>`; }).join("");
-  const missedList = (db.missed_alerts || []).filter(a => a.patient_id === p.id && a.scheduled_at >= from).slice(-3).map(a => { const m = byId("patient_meds", a.patient_med_id); return m ? `<li><span class="chip medium">${timeLabel(a.scheduled_at.slice(11, 16))}</span> <span class="small">${esc(L(drugOf(m), "brand"))} · ${dateLabel(a.scheduled_at)}</span></li>` : ""; }).join("");
+  const missedList = (db.missed_alerts || []).filter(a => a.patient_id === p.id && a.scheduled_at >= from).slice(-3).map(a => { const m = byId("patient_meds", a.patient_med_id); return m ? `<li><span class="chip medium">${timeLabel(a.scheduled_at.slice(11, 16))}</span> <span class="small">${esc(L(drugOf(m), "brand"))} · ${dateLabel(a.scheduled_at)} · ${tabsTxt(m.dose_tabs)}</span></li>` : ""; }).join("");
   const audit = (c.audit || []).slice(-6).reverse().map(x => `<li><span class="chip gray">${esc(t("audit_" + x.action))}</span> <span class="small muted">${dateLabel(x.at)} · ${timeLabel(x.at.slice(11, 16))}</span></li>`).join("");
   return `<button class="btn ghost" data-act="doc-back" style="margin-bottom:14px">${t("docBack")}</button>
   <section class="card"><div class="row"><div><h2>${esc(L(p, "name"))}</h2><p class="muted small">${t("nafathLinked")} · ${t("idLast4")} <bdi dir="ltr">${esc(String(p.national_id || "").slice(-4))}</bdi></p></div><span class="sp chip doc-ro">🔒 ${t("docReadOnly")}</span></div>
@@ -757,8 +815,7 @@ function loginForm(role) {
   return `<section class="card login-form"><div class="nf-head">${nafathShield(40)}<div><b class="nf-brand">نفاذ</b><p class="small muted">${t("nafathNote")}</p></div></div>
   <h2>${t("nafathLogin")} — ${esc(roleLabel(role))}</h2>
   <label class="field">${t("loginName")}<input id="lg-name" maxlength="60" placeholder="${esc(u ? L(u, "name") : "")}"></label>
-  <label class="field">${t("nafathId")}<input id="lg-id" inputmode="numeric" maxlength="20" dir="ltr" placeholder="${esc(t("loginIdAny"))}" autocomplete="off"></label>
-  <p class="small muted">${t("loginAnyNote")}</p>
+  <label class="field">${t("nafathId")}<input id="lg-id" inputmode="numeric" maxlength="20" dir="ltr" placeholder="${esc(t("loginIdHint"))}" autocomplete="off"></label>
   <div class="row"><button class="btn big" data-act="login-go" data-role="${role}">${t("nafathLogin")}</button><button class="btn ghost" data-act="login-cancel">${t("cancel")}</button></div></section>`;
 }
 function doLogin(role, name, nid) {
@@ -796,24 +853,38 @@ function vPatient() {
 }
 function doseCard(x) {
   const d = drugOf(x.m), st = doseState(x), done = st === "taken" || st === "late";
-  const act = done ? `<span class="done-lbl">✓ ${t("taken")} ${esc(timeLabel(x.log.taken_at.slice(11, 16)))}</span>`
-    : `<button class="btn big" data-act="take" data-m="${x.m.id}" data-s="${x.sch}">${t("takeIt")}</button>${st === "overdue" || st === "missed" ? `<span class="warn">${t("overdue")}</span>` : ""}`;
-  return `<article class="dose ${done ? "done" : ""}"><div class="pair"><button class="stk-btn" data-act="openMed" data-m="${x.m.id}" aria-label="${esc(L(d, "brand"))}">${sticker(x.m, "lg")}</button><button class="box-btn" data-act="openMed" data-m="${x.m.id}" tabindex="-1" aria-hidden="true">${boxSVG(d, x.m)}</button></div>
+  // Dose lifecycle driven by the device clock:
+  //  - taken/late: green confirmation label (RAWAN-1 hides the card via CSS)
+  //  - upcoming:   locked ghost button carrying a live per-second countdown
+  //                ([data-cd] is updated by the 1s ticker, never re-rendered)
+  //  - due:        the open "I took it" window
+  //  - overdue:    past the grace window — button closed for good, red label,
+  //                occurrence recorded as missed (syncMissedAlerts)
+  let act;
+  if (done) act = `<span class="done-lbl">✓ ${t("taken")} ${esc(timeLabel(x.log.taken_at.slice(11, 16)))}</span>`;
+  else if (st === "upcoming") act = `<button class="btn big ghost" disabled dir="ltr" data-cd="${x.sch}">⏳ ${fmtHMS(dateOf(x.sch).getTime() - Date.now())}</button><span class="cd-lbl">${t("takeOpens")}</span>`;
+  else if (st === "overdue") act = `<button class="btn big missed" disabled>✕ ${t("overdue")}</button><span class="cd-lbl">${t("missedNote")}</span>`;
+  else act = `<button class="btn big" data-act="take" data-m="${x.m.id}" data-s="${x.sch}">${t("takeIt")}</button>`;
+  return `<article class="dose ${done ? "done" : ""} ${st === "overdue" ? "is-missed" : ""}"><div class="pair"><button class="stk-btn" data-act="openMed" data-m="${x.m.id}" aria-label="${esc(L(d, "brand"))}">${sticker(x.m, "lg")}</button><button class="box-btn" data-act="openMed" data-m="${x.m.id}" tabindex="-1" aria-hidden="true">${boxSVG(d, x.m)}</button></div>
   <div><h3>${esc(L(d, "brand"))}</h3><p>${timeLabel(x.tm)}${SEP()}${tabsTxt(x.m.dose_tabs)}</p><p class="use">${esc(useTxt(d))}</p></div><div class="dose-act">${act}</div></article>`;
 }
 function pToday(p) {
   const ds = dosesToday(p.id);
+  // Three daily periods (standard convention): morning 05:00-11:59, noon &
+  // afternoon 12:00-16:59, evening 17:00-04:59 — late-night doses belong to
+  // the evening/night period, not to the next calendar morning.
   const slotIcons = { morning: "☀️", noon: "🌤️", evening: "🌙" };
+  const slotRanges = { morning: t("rngMorning"), noon: t("rngNoon"), evening: t("rngEvening") };
   const slots = [
-    ["morning", x => mins(x.tm) < 720],
+    ["morning", x => mins(x.tm) >= 300 && mins(x.tm) < 720],
     ["noon", x => mins(x.tm) >= 720 && mins(x.tm) < 1020],
-    ["evening", x => mins(x.tm) >= 1020]
+    ["evening", x => mins(x.tm) >= 1020 || mins(x.tm) < 300]
   ];
-  let h = `<p class="hint">${t("tapHint")}</p>`;
+  let h = noticeBanner(p) + `<p class="hint">${t("tapHint")}</p>`;
   slots.forEach(([k, f]) => {
     const it = ds.filter(f);
     if (it.length) {
-      h += `<section class="slot"><h2>${slotIcons[k] || ""} ${t(k)}</h2><div class="list">${it.map(doseCard).join("")}</div></section>`;
+      h += `<section class="slot"><h2>${slotIcons[k] || ""} ${t(k)} <span class="rng">${slotRanges[k]}</span></h2><div class="list">${it.map(doseCard).join("")}</div></section>`;
     }
   });
   const prn = medsOf(p.id).filter(m => m.status === "approved" && m.as_needed);
@@ -968,7 +1039,7 @@ function cLog(p) {
   for (let i = 0; i < 4; i++) {
     const d = addDays(today(), -i);
     db.dose_logs.filter(l => ids.includes(l.patient_med_id) && (l.scheduled_at || "").startsWith(d)).forEach(l => rows.push({ d, tm: l.scheduled_at.slice(11, 16), m: byId("patient_meds", l.patient_med_id), st: l.status, by: l.recorded_by }));
-    if (i === 0) dosesToday(p.id).filter(x => !x.log && doseState(x) === "overdue").forEach(x => rows.push({ d, tm: x.tm, m: x.m, st: "none", by: "" }));
+    if (i === 0) dosesToday(p.id).filter(x => !x.log && doseState(x) === "overdue").forEach(x => rows.push({ d, tm: x.tm, m: x.m, st: "missed", by: "" }));
   }
   rows.sort((a, b) => a.d === b.d ? (b.tm > a.tm ? 1 : -1) : (b.d > a.d ? 1 : -1));
   const lab = s => s === "taken" ? `<span class="chip ok">${t("taken")}</span>` : s === "late" ? `<span class="chip medium">${t("late")}</span>` : s === "missed" ? `<span class="chip high">${t("missedLbl")}</span>` : `<span class="chip gray">${t("notLogged")}</span>`;
@@ -1227,6 +1298,7 @@ function render() {
   // when sync actually changed something (idempotent, no cross-tab loop).
   const missedChanged = syncMissedAlerts();
   const consentChanged = syncConsents();
+  const noticeChanged = syncDoseNotices();
   const r = r0; renderTop(r);
   const app = document.getElementById("app"); app.className = "view-" + r;
   const p = r === "patient" ? byId("patients", S.patientId) : null;
@@ -1234,7 +1306,7 @@ function render() {
   const onAssist = !!p && !!p.caregiver_consent && S.pTab === "assistant";
   const wasAssist = !document.getElementById("assist-view").hidden;
   app.innerHTML = r === "patient" ? vPatient() : r === "caregiver" ? vCare() : r === "clinic" ? vClinic() : r === "doctor" ? vDoctor() : vLogin();
-  if (missedChanged || consentChanged) save();
+  if (missedChanged || consentChanged || noticeChanged) save();
   app.classList.toggle("view-assist", onAssist);
   const av = document.getElementById("assist-view");
   if (onAssist) {
@@ -1257,6 +1329,34 @@ function onRemote() {
   render();
 }
 try { bc = new BroadcastChannel("medguard"); bc.onmessage = onRemote; } catch (e) {}
+
+/* ---------- device-clock ticker (dose-time engine) ----------
+   A single 1s interval drives everything time-driven WITHOUT re-rendering:
+   - every [data-cd] countdown label ticks down to its scheduled dose;
+   - when a countdown reaches zero or an open dose button passes the grace
+     window, exactly ONE render() rebuilds the view with the new state;
+   - reminder notices are synced every tick, so they fire on time even if
+     the user never touches the page.
+   All checks read Date.now() directly, so hidden-tab timer throttling can
+   only delay a tick — never skew a result. */
+let rendering = false;
+function tickTimers() {
+  if (rendering) return;
+  let flip = false;
+  document.querySelectorAll("[data-cd]").forEach(el => {
+    const remain = dateOf(el.dataset.cd).getTime() - Date.now();
+    if (remain <= 0) flip = true; else el.textContent = "⏳ " + fmtHMS(remain);
+  });
+  // Open dose buttons carry their scheduled time in data-s (PRN buttons have
+  // data-s="" and are skipped): past the grace window they must close.
+  document.querySelectorAll('[data-act="take"]').forEach(el => {
+    if (el.dataset.s && mins(nowHM()) - mins(el.dataset.s.slice(11, 16)) > MISSED_GRACE_MIN) flip = true;
+  });
+  const noticeChanged = syncDoseNotices();
+  if (noticeChanged) save();
+  if (flip || noticeChanged) { rendering = true; try { render(); } finally { rendering = false; } }
+}
+setInterval(tickTimers, 1000);
 window.addEventListener("storage", e => { if (e.key === KEY && !bc) onRemote(); });
 window.addEventListener("hashchange", () => { window.scrollTo(0, 0); render(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !modal.hidden) closeModal(); if (e.key === "Enter" && (e.target.id === "lg-name" || e.target.id === "lg-id")) { const b = document.querySelector('[data-act="login-go"]'); b && b.click(); } });
