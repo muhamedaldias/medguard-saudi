@@ -5,7 +5,7 @@ const AGENT_ID = "agent_0201m8y7sp5yfxr92szpxghtcc8r";
 
 // مهم: إذا عدّلتم أي شي في البيانات تحت، كبّروا هذا الرقم (2 ثم 3 ...)
 // عشان المتصفح يترك البيانات القديمة المحفوظة عنده ويحمّل الجديدة
-window.MEDGUARD_DATA_VERSION = "1";
+window.MEDGUARD_DATA_VERSION = "2";
 
 // مقاطع صوت فهد لشرح الأدوية (الملفات في مجلد audio)
 window.MEDGUARD_VOICE = { M1: "audio/m1.mp3", M2: "audio/m2.mp3", M3: "audio/m3.mp3", M4: "audio/m4.mp3", M5: "audio/m5.mp3" };
@@ -401,6 +401,10 @@ window.MEDGUARD_SEED = {
       "start_date": "2026-11-25",
       "qty_remaining_est": 14,
       "last_actual_count": 6,
+      "max_daily_doses": 6,
+      "max_daily_tabs": 6,
+      "min_interval_minutes": 240,
+      "enforcement": "block",
       "instructions_ar": "عند الحاجة للألم فقط، بحد أقصى 6 حبات في اليوم",
       "instructions_en": "Only when needed for pain. Max 6 tablets a day",
       "added_by": "U2",
@@ -813,5 +817,6 @@ window.MEDGUARD_SEED = {
       "notes_ar": "الخطة مناسبة"
     }
   ],
+  "dose_blocks": [],
   "whatsapp_shares": []
 };
