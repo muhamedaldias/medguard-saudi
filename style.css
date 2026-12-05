@@ -154,6 +154,11 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .remind-banner.hour{background:var(--hi-bg);border-color:var(--high)}
 .remind-banner b{font-size:22px}
 
+/* Feature 8: caregiver missed-dose alert banner (loud) + quiet-hours variant (soft) */
+.missed-banner{margin:14px 0;background:var(--hi-bg);border-inline-start:6px solid var(--high);border-radius:14px;padding:14px 18px;font-size:19px;display:grid}
+.missed-banner b{font-size:22px}
+.missed-banner.quiet{background:var(--md-bg);border-inline-start-color:var(--med)}
+
 /* RAWAN-7: voice assistant action buttons (book appointment + request pharmacist) */
 .assist-actions {
   display: flex;
