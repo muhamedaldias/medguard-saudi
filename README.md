@@ -141,9 +141,6 @@ Issues and pull requests are welcome. Before opening a PR:
 2. Add seed-consistent data only (unique IDs, resolvable references)
 3. Verify your change in a real browser in both languages and both themes
 
-<p align="center">
-  <a href="README.ar.md"><img src="https://img.shields.io/badge/%D8%A7%D9%84%D9%86%D8%B3%D8%AE%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9-%D8%A7%D9%82%D8%B1%D8%A3_%D8%A7%D9%84%D8%AF%D9%84%D9%8A%D9%84_%D8%A8%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9-0E6B63?style=for-the-badge" alt="النسخة العربية — اقرأ الدليل بالعربية"></a>
-</p>
 
 <p align="center">
   Built with care by the MedGuard Saudi team · <a href="https://medguard-saudi.vercel.app">Live demo</a>
