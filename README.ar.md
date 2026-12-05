@@ -1,7 +1,7 @@
 <div dir="rtl">
 
 <p align="center">
-  <a href="https://medguard-saudi.vercel.app" target="_blank" rel="noopener noreferrer">
+  <a href="https://wadha-uiux.github.io/medguard-saudi/" target="_blank" rel="noopener noreferrer">
     <img alt="MedGuard Saudi" src=".github/logo-light.svg" width="400" style="max-width: 100%;">
   </a>
 </p>
@@ -10,12 +10,12 @@
 
 <p align="center">
   <a href="https://github.com/wadha-uiux/medguard-saudi/actions/workflows/ci.yml"><img src="https://github.com/wadha-uiux/medguard-saudi/actions/workflows/ci.yml/badge.svg?branch=main" alt="حالة CI"></a>
-  <a href="https://medguard-saudi.vercel.app"><img src="https://img.shields.io/badge/%D8%A7%D9%84%D8%B1%D8%A7%D8%A8%D8%B7-%D8%A7%D9%84%D9%85%D9%88%D9%82%D8%B9_%D8%A7%D9%84%D9%85%D9%86%D8%B4%D9%88%D8%B1-0E6B63?logo=vercel&logoColor=white" alt="الموقع المنشور"></a>
+  <a href="https://wadha-uiux.github.io/medguard-saudi/"><img src="https://img.shields.io/badge/Live_Demo-wadha--uiux.github.io-0E6B63?logo=github&logoColor=white" alt="Live demo"></a>
   <a href="https://img.shields.io/badge/prototype-educational_only-F2B84B" target="_blank"><img src="https://img.shields.io/badge/prototype-educational_only-F2B84B" alt="نموذج تجريبي"></a>
 </p>
 
 <p align="center">
-  <a href="README.md"><img src="https://img.shields.io/badge/English_Version-Read_the_guide-0E6B63?style=for-the-badge" alt="English version"></a>
+  <a href="README.md"><b>🇬🇧 English Version — Read the guide</b></a>
 </p>
 
 ---
@@ -32,9 +32,9 @@
 
 ## الموقع المنشور
 
-النسخة المنشورة تُخدم عبر Vercel:
+الموقع منشور عبر **GitHub Pages** مباشرة من فرع `main`:
 
-**https://medguard-saudi.vercel.app**
+**https://wadha-uiux.github.io/medguard-saudi/**
 
 اختر أي دور من شاشة الدخول — في هذه النسخة التجريبية **الدخول بلا تحقق**: أي اسم وأي رقم هوية يُقبل (الهوية السعودية تبدأ بـ`1` للسعوديين و`2` للمقيمين)، والحقول الفارغة ترجع لشخصية التجربة.
 
@@ -116,13 +116,9 @@ npx serve .        # أو أي خادم ملفات ثابتة
 
 ## النشر
 
-النشر للإنتاج عبر Vercel CLI من مجلد المشروع:
+الموقع منشور تلقائيًا عبر **GitHub Pages** من فرع `main` (جذر المستودع). كل دمج في `main` يعيد نشر الموقع خلال دقائق — بلا خطوات يدوية.
 
-```sh
-npx vercel deploy --prod
-```
-
-النشر مرتبط بجلسة الـCLI لا بفرع Git، أي أن رفع الكود وحده لا ينشر شيئًا.
+> كاش المتصفح قد يؤخر ظهور التحديث حتى 10 دقائق؛ التحديث القسري (`Ctrl+Shift+R`) يعرض أحدث نسخة فورًا.
 
 ## فحوص الجودة
 
@@ -147,12 +143,19 @@ CI يعمل على كل رفع وطلب دمج (`static-checks`، أقل من 20
 2. أضف بيانات متوافقة مع البذرة فقط (معرفات فريدة ومراجع قابلة للحل)
 3. تحقق من تعديلك في متصفح حقيقي باللغتين وبالثيمين
 
+## الفريق
+
+| [<img src="https://avatars.githubusercontent.com/u/349929104?v=4&s=96" width="88" alt="Wadha" style="border-radius: 50%;">](https://github.com/wadha-uiux) | [<img src="https://avatars.githubusercontent.com/u/296670347?v=4&s=96" width="88" alt="muhamedaldias" style="border-radius: 50%;">](https://github.com/muhamedaldias) | [<img src="https://avatars.githubusercontent.com/u/356302636?v=4&s=96" width="88" alt="Rawan" style="border-radius: 50%;">](https://github.com/Ron-67hu) |
+|:---:|:---:|:---:|
+| **وضحى** | **محمد** | **روان** |
+| مالكة المشروع · [@wadha-uiux](https://github.com/wadha-uiux) | مطور رئيسي · [@muhamedaldias](https://github.com/muhamedaldias) | مساهمة · [@Ron-67hu](https://github.com/Ron-67hu) |
+
 <p align="center">
-  <a href="README.md"><img src="https://img.shields.io/badge/English_Version-Read_the_guide-0E6B63?style=for-the-badge" alt="English version"></a>
+  <a href="README.md"><b>🇬🇧 English Version — Read the guide</b></a>
 </p>
 
 <p align="center">
-  صُنع بعناية من فريق MedGuard Saudi · <a href="https://medguard-saudi.vercel.app">الموقع المنشور</a>
+  صُنع بعناية من فريق MedGuard Saudi · <a href="https://wadha-uiux.github.io/medguard-saudi/">الموقع المنشور</a>
 </p>
 
 </div>
