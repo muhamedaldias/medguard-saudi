@@ -5,7 +5,7 @@ const AGENT_ID = "agent_0201m8y7sp5yfxr92szpxghtcc8r";
 
 // مهم: إذا عدّلتم أي شي في البيانات تحت، كبّروا هذا الرقم (2 ثم 3 ...)
 // عشان المتصفح يترك البيانات القديمة المحفوظة عنده ويحمّل الجديدة
-window.MEDGUARD_DATA_VERSION = "2";
+window.MEDGUARD_DATA_VERSION = "3";
 
 // مقاطع صوت فهد لشرح الأدوية (الملفات في مجلد audio)
 window.MEDGUARD_VOICE = { M1: "audio/m1.mp3", M2: "audio/m2.mp3", M3: "audio/m3.mp3", M4: "audio/m4.mp3", M5: "audio/m5.mp3" };
@@ -51,7 +51,9 @@ window.MEDGUARD_SEED = {
       "id": "U5",
       "name_ar": "د. خالد العمري",
       "name_en": "Dr. Khalid Alomari",
-      "role": "doctor"
+      "role": "doctor",
+      "national_id": "1023456789",
+      "license_no": "SCFHS-1973-4412"
     },
     {
       "id": "U6",
@@ -92,7 +94,9 @@ window.MEDGUARD_SEED = {
       "doctor_id": "U5",
       "preferred_lang": "ar",
       "caregiver_consent": true,
-      "consent_date": "2026-11-20"
+      "consent_date": "2026-11-20",
+      "national_id": "1098765432",
+      "national_id_verified": true
     },
     {
       "id": "PT2",
@@ -119,7 +123,9 @@ window.MEDGUARD_SEED = {
       "doctor_id": "U5",
       "preferred_lang": "ar",
       "caregiver_consent": true,
-      "consent_date": "2026-11-20"
+      "consent_date": "2026-11-20",
+      "national_id": "2055551234",
+      "national_id_verified": false
     },
     {
       "id": "PT3",
@@ -144,7 +150,9 @@ window.MEDGUARD_SEED = {
       "doctor_id": "U5",
       "preferred_lang": "en",
       "caregiver_consent": true,
-      "consent_date": "2026-11-20"
+      "consent_date": "2026-11-20",
+      "national_id": "2123456789",
+      "national_id_verified": true
     }
   ],
   "drug_catalog": [
@@ -818,5 +826,34 @@ window.MEDGUARD_SEED = {
     }
   ],
   "dose_blocks": [],
-  "whatsapp_shares": []
+  "whatsapp_shares": [],
+
+  "nafath_requests": [],
+  "access_requests": [],
+  "consents": [
+    {
+      "id": "C1",
+      "patient_id": "PT1",
+      "patient_national_id_last4": "5432",
+      "doctor_id": "U5",
+      "doctor_national_id_last4": "6789",
+      "status": "active",
+      "scope": ["medications", "dose_logs"],
+      "granted_at": "2026-11-28T10:00:00",
+      "expires_at": "2026-12-25T10:00:00",
+      "revoked_at": null,
+      "method": "nafath_simulated",
+      "fhir_consent": {
+        "resourceType": "Consent",
+        "status": "active",
+        "scope": { "coding": [{ "system": "http://terminology.hl7.org/CodeSystem/consentscope", "code": "treatment" }] },
+        "category": [{ "coding": [{ "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "INFAO" }] }],
+        "patient": { "reference": "Patient/PT1" },
+        "provision": { "type": "permit", "data": [{ "meaning": "AUTH", "reference": "MedicationRequest/PT1" }] }
+      },
+      "audit": [
+        { "action": "granted", "at": "2026-11-28T10:00:00", "by": "patient", "method": "nafath_simulated" }
+      ]
+    }
+  ]
 };
