@@ -103,14 +103,14 @@ ar: {
   docViewFile: "عرض الملف الدوائي", docRequestAccess: "طلب موافقة المريض", docRequested: "أُرسل الطلب إلى المريض وسيظهر له فورًا",
   docReadOnly: "عرض للقراءة فقط", docBack: "رجوع إلى مرضاي", docNoConsent: "لا يمكن عرض الملف إلا بموافقة المريض الصريحة الموثقة عبر نفاذ",
   docAdherence7: "الالتزام بالجرعات (آخر 7 أيام)", docTaken7: "جرعات مسجلة", docMissed7: "تنبيهات فائتة",
-  consentT: "موافقة الطبيب على الوصول", consentIntro: "يستطيع طبيبك عرض ملفك الدوائي (للقراءة فقط) بعد توثيق هويتك وهويته عبر نفاذ.",
+  consentT: "موافقة الطبيب على الوصول",
   consentScope: "نطاق الموافقة", scopeMeds: "عرض قائمة الأدوية والجرعات", scopeLogs: "عرض سجل الالتزام بالجرعات", readOnlyNote: "قراءة فقط: لا يستطيع الطبيب التعديل أو الاعتماد من هذه البوابة",
   consentDuration: "مدة الموافقة", dur7: "7 أيام", dur30: "30 يومًا", dur90: "90 يومًا",
   grantBtn: "منح الوصول", grantDone: "مُنح الطبيب صلاحية العرض بموافقة موثقة عبر نفاذ", revokeBtn: "إلغاء الموافقة",
   revokeQ: "هل تريد إلغاء موافقة الطبيب؟ لن يستطيع عرض ملفك الدوائي بعد الآن.", revokeDone: "أُلغيت موافقة الطبيب",
   consentActive: "الموافقة تنتهي في", consentNone: "لم تمنح طبيبك صلاحية الوصول بعد",
   pendingReqT: "طلب وصول من طبيبك", pendingReqBody: "د. خالد العمري يطلب الوصول لملفك الدوائي (للقراءة فقط). الموافقة تتطلب توثيق هويتك عبر نفاذ أولًا.",
-  reviewReqBtn: "مراجعة الطلب عبر نفاذ", declineReq: "رفض الطلب", declinedMsg: "رُفض طلب الطبيب",
+  declineReq: "رفض الطلب", declinedMsg: "رُفض طلب الطبيب",
   consentAuditT: "سجل الموافقة (تدقيق)", audit_granted: "منح الوصول", audit_revoked: "إلغاء الوصول", audit_requested: "طلب الطبيب الوصول", audit_declined: "رفض طلب الطبيب", audit_viewed: "عرض الطبيب الملف", audit_expired: "انتهت الموافقة تلقائيًا",
   patientVerified: "هويتك موثقة عبر نفاذ",
   type_access_request: "طلب وصول الطبيب", type_consent_change: "تغيير في صلاحية الوصول"
@@ -185,14 +185,14 @@ en: {
   docViewFile: "View medication record", docRequestAccess: "Request patient consent", docRequested: "Request sent to the patient — it appears to them instantly",
   docReadOnly: "Read-only view", docBack: "Back to my patients", docNoConsent: "The record can only be viewed with the patient's explicit Nafath-verified consent",
   docAdherence7: "Dose adherence (last 7 days)", docTaken7: "recorded doses", docMissed7: "missed-dose alerts",
-  consentT: "Doctor access consent", consentIntro: "Your doctor can view your medication record (read-only) once both identities are verified via Nafath.",
+  consentT: "Doctor access consent",
   consentScope: "Consent scope", scopeMeds: "View the medicine list and dose schedule", scopeLogs: "View the dose adherence log", readOnlyNote: "Read-only: the doctor cannot edit or approve from this portal",
   consentDuration: "Consent duration", dur7: "7 days", dur30: "30 days", dur90: "90 days",
   grantBtn: "Grant access", grantDone: "Doctor granted read-only access with Nafath-verified consent", revokeBtn: "Revoke consent",
   revokeQ: "Revoke the doctor's consent? They will no longer be able to view your medication record.", revokeDone: "Doctor consent revoked",
   consentActive: "Consent ends on", consentNone: "You have not granted your doctor access yet",
   pendingReqT: "Access request from your doctor", pendingReqBody: "Dr. Khalid Alomari requests access to your medication record (read-only). Approving requires verifying your identity via Nafath first.",
-  reviewReqBtn: "Review request via Nafath", declineReq: "Decline request", declinedMsg: "The doctor's request was declined",
+  declineReq: "Decline request", declinedMsg: "The doctor's request was declined",
   consentAuditT: "Consent audit trail", audit_granted: "Access granted", audit_revoked: "Access revoked", audit_requested: "Doctor requested access", audit_declined: "Doctor's request declined", audit_viewed: "Doctor viewed the record", audit_expired: "Consent expired automatically",
   patientVerified: "Your identity is Nafath verified",
   type_access_request: "Doctor access request", type_consent_change: "Access permission change"
@@ -539,9 +539,6 @@ const appSession = () => { try { return JSON.parse(sessionStorage.getItem(SESS_K
 function setSession(s) { try { s ? sessionStorage.setItem(SESS_KEY, JSON.stringify(s)) : sessionStorage.removeItem(SESS_KEY); } catch (e) {} }
 const maskId = id => id ? "••••••" + String(id).slice(-4) : "";
 const doctorSession = () => { const s = appSession(); return s && s.role === "doctor" ? s : null; };
-// The patient view is fixed to the demo persona (PT1), so any patient session
-// authorises the patient-side consent actions for the record being viewed.
-const patientSessionValid = pid => { const s = appSession(); return !!(s && s.role === "patient"); };
 const personaUser = role => byId("users", ROLE_USER[role]);
 const roleLabel = role => t(ROLE_LABEL[role] || "home");
 
@@ -577,7 +574,7 @@ function doctorHome(s) {
   const u5 = byId("users", "U5");
   const cards = db.patients.map(p => `<article class="card doc-pt"><div class="row"><div><h3>${esc(L(p, "name"))}</h3><p class="muted small">${p.age} ${t("years")} · ${esc((L(p, "conditions") || []).slice(0, 2).join("، "))}</p></div><span class="sp">${consentChip(p.id)}</span></div>
   <div class="row" style="margin-top:12px">${consentFor(p.id) ? `<button class="btn" data-act="doc-view" data-p="${p.id}">${t("docViewFile")}</button>` : (db.access_requests || []).some(r => r.patient_id === p.id && r.status === "pending") ? `<span class="small muted">⏳ ${t("docConsentPending")}</span>` : `<button class="btn ghost" data-act="doc-request" data-p="${p.id}">${t("docRequestAccess")}</button>`}</div></article>`).join("");
-  return `<section class="card nf-session"><div class="row">${nafathShield(30)}<div><b>${esc(L(u5, "name"))}</b><p class="small muted">${t("nafathVerifiedChip")} · ${u5 && u5.license_no ? " · " + esc(u5.license_no) : ""}${s.national_id ? ` · <bdi dir="ltr">${esc(maskId(s.national_id))}</bdi>` : ""}</p></div><button class="btn ghost sp" data-act="logout">${t("nafathLogout")}</button></div></section>
+  return `<section class="card nf-session"><div class="row">${nafathShield(30)}<div><b>${esc(s.name || L(u5, "name"))}</b><p class="small muted">${t("nafathVerifiedChip")} · ${u5 && u5.license_no ? " · " + esc(u5.license_no) : ""}${s.national_id ? ` · <bdi dir="ltr">${esc(maskId(s.national_id))}</bdi>` : ""}</p></div><button class="btn ghost sp" data-act="logout">${t("nafathLogout")}</button></div></section>
   <h2 style="margin:18px 0 12px">${t("myPatients")}</h2><div class="list">${cards}</div>`;
 }
 
@@ -632,7 +629,9 @@ function vDoctor() {
 /* ---------- feature 10: consent lifecycle ---------- */
 function grantConsent(pid, days) {
   const p = byId("patients", pid); if (!p) return;
-  // Authorised by the signed-in patient session from the login gate.
+  // Authorised by the signed-in patient session: render()'s route guard
+  // guarantees that this code only ever runs inside the patient view with a
+  // patient session, so no extra verification step is needed here.
   // One active consent per (patient, doctor) pair: a second grant (two verified
   // tabs) must not create a duplicate that survives a later revoke.
   if (consentFor(pid)) return;
@@ -651,7 +650,7 @@ function grantConsent(pid, days) {
 }
 
 function revokeConsent(pid) {
-  // Authorised by the signed-in patient session from the login gate.
+  // Authorised by the signed-in patient session (see grantConsent above).
   // Revoke ALL active consents for the pair — never leave a second record
   // keeping the doctor's access alive after the patient pulled the plug.
   const actives = (db.consents || []).filter(c => c.patient_id === pid && c.doctor_id === "U5" && c.status === "active");
@@ -764,7 +763,10 @@ function loginForm(role) {
 }
 function doLogin(role, name, nid) {
   const u = personaUser(role);
-  (db.nafath_requests = db.nafath_requests || []).push({ id: uid("NF"), role, national_id_last4: String(nid || "").slice(-4), status: "approved", method: "login_open_sim", created_at: nowISO(), closed_at: nowISO() });
+  // Defensive state reset: the patient view is bound to the demo persona, so a
+  // future patient-picker can never silently widen consent authority.
+  S.patientId = "PT1"; S.pTab = "today"; S.cTab = "home"; S.kTab = "profile";
+  (db.nafath_requests = db.nafath_requests || []).push({ id: uid("NF"), role, patient_id: role === "patient" ? "PT1" : null, national_id_last4: String(nid || "").slice(-4), code: null, status: "approved", method: "login_open_sim", created_at: nowISO(), closed_at: nowISO() });
   setSession({ role, name: String(name || "").trim() || (u ? L(u, "name") : ""), national_id: String(nid || "").trim(), at: nowISO() });
   S.loginRole = null; S.docView = null;
   save(); toast(t("loginWelcome"));
@@ -1215,7 +1217,8 @@ function render() {
   // route is allowed and any other hash bounces straight back to it. The
   // redirect fires hashchange, which re-enters render() with the right route.
   const sess = appSession();
-  const dest = sess ? ROLE_HOME[sess.role] : "home";
+  // An unknown/corrupt role falls back to the login screen instead of a stuck tab.
+  const dest = (sess && ROLE_HOME[sess.role]) || "home";
   const r0 = route();
   if (r0 !== dest) { location.hash = dest; return; }
   document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
