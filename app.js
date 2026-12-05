@@ -89,7 +89,8 @@ ar: {
   type_new_appointment: "موعد جديد مضاف",
   prnToday: "اليوم", prnOf: "من", limitReached: "بلغتَ الحد اليومي المحدد من الطبيب لهذا الدواء", limitNote: "راجع الصيدلي أو الطبيب قبل تناول المزيد", nextIn: "يمكن تسجيل جرعة أخرى بعد", hours: "ساعة", minutes: "دقيقة",
   prnLimitTitle: "حد «عند الحاجة» اليومي", maxDaily: "الحد الأقصى اليومي (عدد الجرعات)", minInterval: "أقل فاصل بين الجرعات (ساعات)", enforcement: "عند بلوغ الحد", enfBlock: "منع تسجيل جرعة إضافية", enfWarn: "السماح مع تحذير",
-  needLimit: "حدّد الحد الأقصى اليومي (جرعة واحدة على الأقل)", blockWarnT: "تجاوز الحد اليومي", blockWarnQ: "هذه الجرعة تتجاوز الحد اليومي أو الفاصل الزمني الذي حدده الطبيب. هل تريد تسجيلها مع تسجيل تحذير للصيدلي؟", forceTake: "تسجيل مع تحذير"
+  needLimit: "حدّد الحد الأقصى اليومي (جرعة واحدة على الأقل)", blockWarnT: "تجاوز الحد اليومي", blockWarnQ: "هذه الجرعة تتجاوز الحد اليومي أو الفاصل الزمني الذي حدده الطبيب. هل تريد تسجيلها مع تسجيل تحذير للصيدلي؟", forceTake: "تسجيل مع تحذير",
+  openAssist: "افتح المساعد الصوتي", assistNetErr: "تعذر تحميل المساعد الصوتي. تأكد من الاتصال بالإنترنت ثم أعد المحاولة.", retry: "إعادة المحاولة"
 },
 en: {
   tagline: "One medication record for patient, caregiver and pharmacist, with a voice assistant that speaks Saudi Arabic.",
@@ -147,14 +148,15 @@ en: {
   type_new_appointment: "New appointment added",
   prnToday: "Today", prnOf: "of", limitReached: "You have reached the daily limit set by the doctor for this medicine", limitNote: "Check with your pharmacist or doctor before taking more", nextIn: "Next dose can be recorded in", hours: "h", minutes: "min",
   prnLimitTitle: "Daily as-needed limit", maxDaily: "Maximum doses per day", minInterval: "Minimum time between doses (hours)", enforcement: "When the limit is reached", enfBlock: "Block extra doses", enfWarn: "Allow with a warning",
-  needLimit: "Set the maximum daily limit (at least 1 dose)", blockWarnT: "Daily limit exceeded", blockWarnQ: "This dose exceeds the daily limit or minimum interval set by the doctor. Record it with a warning to the pharmacist?", forceTake: "Record with warning"
+  needLimit: "Set the maximum daily limit (at least 1 dose)", blockWarnT: "Daily limit exceeded", blockWarnQ: "This dose exceeds the daily limit or minimum interval set by the doctor. Record it with a warning to the pharmacist?", forceTake: "Record with warning",
+  openAssist: "Open the voice assistant", assistNetErr: "Could not load the voice assistant. Check your connection and try again.", retry: "Retry"
 }};
 const t = k => T[lang][k] ?? T.ar[k] ?? k;
 const L = (o, f) => o ? (o[f + "_" + lang] ?? o[f + "_ar"] ?? o[f + "_en"] ?? "") : "";
 const byId = (a, id) => db[a].find(x => x.id === id);
 const drugOf = m => byId("drug_catalog", m.drug_id);
 const ING = { metformin: ["ميتفورمين", "Metformin"], bisoprolol: ["بيسوبرولول", "Bisoprolol"], atorvastatin: ["أتورفاستاتين", "Atorvastatin"], aspirin: ["أسبرين", "Aspirin"], paracetamol: ["باراسيتامول", "Paracetamol"], ibuprofen: ["إيبوبروفين", "Ibuprofen"], levothyroxine: ["ليفوثيروكسين", "Levothyroxine"], "calcium carbonate": ["كربونات الكالسيوم", "Calcium carbonate"], amlodipine: ["أملوديبين", "Amlodipine"] };
-// RAWAN-4: استخدام الدواء بجملة قصيرة (حسب المادة الفعالة)
+// RAWAN-4: short one-line description of what the medicine is for (by active ingredient)
 const USE = {
   metformin: ["يساعد على ضبط سكر الدم (السكري من النوع الثاني)", "Helps control blood sugar (type 2 diabetes)"],
   bisoprolol: ["يخفض ضغط الدم ويهدّئ ضربات القلب", "Lowers blood pressure and slows the heart rate"],
@@ -167,7 +169,7 @@ const USE = {
   amlodipine: ["يخفض ضغط الدم", "Lowers blood pressure"]
 };
 const useTxt = d => (USE[d.active_ingredient] || ["", ""])[lang === "ar" ? 0 : 1];
-// RAWAN-5: الآثار الجانبية (حسب المادة الفعالة) تظهر في واجهة المرافق فقط
+// RAWAN-5: possible side effects (by active ingredient), shown in the caregiver view only
 const SIDE = {
   metformin: ["غثيان أو إسهال أو انتفاخ، وهذا أشيع في البداية. راجعوا الطبيب فوراً عند ألم عضلي شديد أو تعب غير معتاد أو صعوبة في التنفس.", "Nausea, diarrhoea or bloating, mostly at the start. Call the doctor right away for severe muscle pain, unusual tiredness or trouble breathing."],
   bisoprolol: ["تعب أو دوخة أو بطء في النبض أو برودة في الأطراف. راجعوا الطبيب عند إغماء أو نبض بطيء جداً.", "Tiredness, dizziness, slow pulse or cold hands and feet. Call the doctor for fainting or a very slow pulse."],
@@ -264,6 +266,13 @@ function careApptBanner(p) {
   const past = apptDT(a) < new Date();
   return `<div class="remind-banner ${past ? "hour" : ""}" role="alert"><b>🔔 ${t(past ? "careApptPast" : "careApptSoon")}</b><p>${esc(L(a, "type"))} · ${dateLabel(a.date)} · ${timeLabel(a.date.slice(11, 16))}</p>${placeLine(a)}</div>`;
 }
+/* ---------- voice-agent callable actions (Rawan's feature) ----------
+   Exposed on window so the ElevenLabs agent (client tools) and the fallback
+   buttons in the assistant chrome can trigger them. Booking a visit or
+   requesting medicine preparation always writes an audit alert for the
+   clinic, then persists and re-renders. Only one definition of each function
+   is kept: the audit-alert version (the previously duplicated definitions
+   on main silently overrode each other). */
 window.bookApptByVoice = function (pid = S.patientId, typeAr, placeAr, dateISO) {
   const targetPid = pid || S.patientId || "PT1";
   const apptTypeAr = typeAr || "موعد متابعة (جديد عبر المساعد الصوتي)";
@@ -271,7 +280,6 @@ window.bookApptByVoice = function (pid = S.patientId, typeAr, placeAr, dateISO) 
   const apptPlaceAr = placeAr || "عيادة الصفا - جدة";
   const apptPlaceEn = "Al-Safa Clinic - Jeddah";
   const apptDate = dateISO || addDays(today(), 2) + "T10:00:00";
-
   db.appointments.push({
     id: uid("AP"),
     patient_id: targetPid,
@@ -282,7 +290,6 @@ window.bookApptByVoice = function (pid = S.patientId, typeAr, placeAr, dateISO) 
     date: apptDate,
     attended: null
   });
-
   addAlert({
     patient_id: targetPid,
     type: "new_appointment",
@@ -291,8 +298,6 @@ window.bookApptByVoice = function (pid = S.patientId, typeAr, placeAr, dateISO) 
     message_ar: `تم حجز موعد جديد: ${apptTypeAr} في (${apptPlaceAr}) بتاريخ ${dateLabel(apptDate)} · ${timeLabel(apptDate.slice(11, 16))}`,
     message_en: `New appointment booked: ${apptTypeEn} at (${apptPlaceEn}) on ${dateLabel(apptDate)} · ${timeLabel(apptDate.slice(11, 16))}`
   });
-
-  S.cTab = "home";
   save();
   toast(t("apptBookedMsg"));
   if (typeof render === "function") render();
@@ -312,43 +317,9 @@ window.callPharmacistToPrepare = function (pid = S.patientId, medId) {
     message_ar: `طلب تحضير دواء (${medNameAr}) عبر المساعد الصوتي للمريض/المرافق`,
     message_en: `Preparation request for (${medNameEn}) via voice assistant`
   });
-  S.kTab = "alerts";
   save();
   toast(t("pharmCalledMsg"));
   if (typeof render === "function") render();
-};
-window.bookApptByVoice = function (pid = S.patientId, typeAr, placeAr, dateISO) {
-  db.appointments.push({
-    id: uid("AP"),
-    patient_id: pid,
-    type_ar: typeAr || "موعد متابعة",
-    type_en: "Follow-up Appointment",
-    place_ar: placeAr || "عيادة الصفا - جدة",
-    place_en: "Al-Safa Clinic - Jeddah",
-    date: dateISO || addDays(today(), 2) + "T10:00:00",
-    attended: null
-  });
-  save();
-  toast(t("apptBookedMsg"));
-  render();
-};
-
-window.callPharmacistToPrepare = function (pid = S.patientId, medId) {
-  const m = medId ? byId("patient_meds", medId) : null;
-  const d = m ? drugOf(m) : null;
-  const medNameAr = d ? d.brand_ar : "الأدوية المعتمدة";
-  const medNameEn = d ? d.brand_en : "approved medicines";
-  addAlert({
-    patient_id: pid,
-    type: "refill_request",
-    severity: "low",
-    med_ids: m ? [m.id] : [],
-    message_ar: `طلب تحضير دواء (${medNameAr}) عبر المساعد الصوتي للمريض/المرافق`,
-    message_en: `Preparation request for (${medNameEn}) via voice assistant`
-  });
-  save();
-  toast(t("pharmCalledMsg"));
-  render();
 };
 
 
@@ -468,7 +439,9 @@ function vPatient() {
   const p = byId("patients", S.patientId);
   const head = `<div class="pv-head"><div><h1>${t("hello")} ${esc(L(p, "name").split(" ")[0])}</h1><p class="muted">${dateLabel(today())}</p></div></div>`;
   if (!p.caregiver_consent) return head + `<div class="card assist"><h2>${t("consentQ")}</h2><p class="muted">${esc(userName(p.caregiver_id))}</p><button class="btn big" data-act="consent">${t("consentYes")}</button></div>`;
-  const body = S.pTab === "assistant" ? pAssist() : S.pTab === "reminders" ? pReminders(p) : pToday(p);
+  // The assistant screen itself lives in the persistent #assist-view host;
+  // #app only renders the header and tab bar for this tab.
+  const body = S.pTab === "assistant" ? "" : S.pTab === "reminders" ? pReminders(p) : pToday(p);
   const sel = db.patients.map(x => `<option value="${x.id}" ${x.id === S.patientId ? "selected" : ""}>${esc(L(x, "name"))}</option>`).join("");
   return head + remBanner(p) + tabBar("pTab", [["today", t("todayT")], ["assistant", t("assistant")], ["reminders", t("reminders")]]) + body;
 }
@@ -504,18 +477,14 @@ function pToday(p) {
       return `<article class="dose"><div class="pair"><button class="stk-btn" data-act="openMed" data-m="${m.id}" aria-label="${esc(L(d, "brand"))}">${sticker(m, "lg")}</button><button class="box-btn" data-act="openMed" data-m="${m.id}" tabindex="-1" aria-hidden="true">${boxSVG(d, m)}</button></div><div><h3>${esc(L(d, "brand"))}</h3><p>${esc(counter)}</p><p class="use">${esc(useTxt(d))}</p></div><div class="dose-act">${act}</div></article>`;
     }).join("")}</div></section>`;
   }
+  // Voice assistant launcher: a large, obvious entry point for elderly users (feature 9).
+  h += `<section class="card assist-launch">${micSVG(56)}<div class="launch-txt"><h2>${t("askMe")}</h2><p class="muted small">${t("assistHint")}</p></div><button class="btn big" data-act="go-assist">${t("openAssist")}</button></section>`;
   return h;
 }
-function pAssist() {
-  const slot = typeof AGENT_ID !== "undefined" && AGENT_ID ? `<elevenlabs-convai agent-id="${esc(AGENT_ID)}"></elevenlabs-convai>` : `<p class="note">${t("noAgent")}</p>`;
-  return `<div class="card assist"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="var(--soft)"/><circle cx="60" cy="60" r="40" fill="#0E6B63"/><rect x="51" y="34" width="18" height="32" rx="9" fill="#fff"/><path d="M44 58a16 16 0 0 0 32 0M60 74v10" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
-  <h2>${t("askMe")}</h2><p class="muted">${t("assistHint")}</p>${slot}
-  <div class="assist-actions">
-    <button class="btn" onclick="window.bookApptByVoice()">📅 ${t("bookApptBtn")}</button>
-    <button class="btn ghost" onclick="window.callPharmacistToPrepare()">💊 ${t("callPharmBtn")}</button>
-  </div>
-  <ul class="ex">${t("ex").map(q => `<li>${esc(q)}</li>`).join("")}</ul><p class="small muted">${t("micNote")}</p></div>`;
-}
+// NOTE: the old inline pAssist() (which embedded <elevenlabs-convai> in re-rendered
+// innerHTML) was replaced by the persistent #assist-view host below (feature 9).
+// Rawan's quick actions (book appointment / call pharmacist) moved into the
+// persistent chrome in refreshAssistChrome(), using the app's data-act pattern.
 function pReminders(p) {
   const next = dosesToday(p.id).filter(x => !x.log && doseState(x) !== "overdue");
   const ap = db.appointments.filter(a => a.patient_id === p.id && a.date.slice(0, 10) >= today()).sort((a, b) => a.date > b.date ? 1 : -1);
@@ -764,13 +733,82 @@ function reject(mid) {
 }
 
 /* ---------- render + events ---------- */
-let elLoaded = false;
+
+/* ---------- voice assistant: persistent host (feature 9) ----------
+   The <elevenlabs-convai> element lives inside #assist-view, outside #app.
+   render() rebuilds #app on every interaction, which would destroy the element
+   and drop an ongoing conversation; the persistent host guarantees the widget
+   (and its session state) is never recreated. The element is never moved
+   between parents either: moving fires disconnectedCallback, which we cannot
+   guarantee is side-effect free inside the vendor bundle. */
+let elLoaded = false, agentFailed = false;
+
+// Mic icon shared by the launcher card and the assistant screen.
+const micSVG = s => `<svg width="${s}" height="${s}" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="var(--soft)"/><circle cx="60" cy="60" r="40" fill="#0E6B63"/><rect x="51" y="34" width="18" height="32" rx="9" fill="#fff"/><path d="M44 58a16 16 0 0 0 32 0M60 74v10" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`;
+
+// Load the widget bundle once, only when the assistant screen is first opened.
+function ensureAssistScript() {
+  if (elLoaded || !AGENT_ID) return;
+  // Guard against a retry appending a second bundle: a re-executed bundle would
+  // re-run customElements.define and throw on redefinition.
+  if (document.querySelector('script[src*="convai-widget-embed"]')) { elLoaded = true; return; }
+  const s = document.createElement("script");
+  s.src = "https://unpkg.com/@elevenlabs/convai-widget-embed";
+  s.async = true;
+  s.onerror = () => { agentFailed = true; if (route() === "patient" && S.pTab === "assistant") render(); };
+  document.body.appendChild(s);
+  elLoaded = true;
+}
+
+// Update the translatable texts around the widget without ever touching the widget itself.
+function refreshAssistChrome() {
+  const top = document.getElementById("assist-chrome-top"), bottom = document.getElementById("assist-chrome-bottom");
+  if (top) top.innerHTML = `${micSVG(120)}<h2>${t("askMe")}</h2><p class="muted">${t("assistHint")}</p>`;
+  if (bottom) bottom.innerHTML = `
+  <div class="assist-actions">
+    <button class="btn" data-act="book-appt">📅 ${t("bookApptBtn")}</button>
+    <button class="btn ghost" data-act="call-pharm">💊 ${t("callPharmBtn")}</button>
+  </div>
+  <ul class="ex">${t("ex").map(q => `<li>${esc(q)}</li>`).join("")}</ul><p class="small muted">${t("micNote")}</p>`;
+}
+
+// Mount the singleton widget into the slot (create it on first use) or show a fallback note.
+function mountAssist() {
+  const slot = document.getElementById("assist-slot"); if (!slot) return;
+  if (!AGENT_ID) { slot.innerHTML = `<p class="note">${t("noAgent")}</p>`; return; }
+  if (agentFailed) { slot.innerHTML = `<p class="warn">${t("assistNetErr")}</p><div class="row" style="justify-content:center"><button class="btn" data-act="assist-retry">${t("retry")}</button></div>`; return; }
+  if (!slot.querySelector("elevenlabs-convai")) {
+    const w = document.createElement("elevenlabs-convai");
+    w.setAttribute("agent-id", AGENT_ID);
+    slot.appendChild(w);
+  }
+}
+
+// End the call when the user leaves the assistant screen: mic indicator off, minutes saved.
+function endAssistSession() {
+  const w = document.querySelector("#assist-view elevenlabs-convai");
+  if (w && typeof w.endSession === "function") { try { w.endSession(); } catch (e) {} }
+}
+
 function render() {
   document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
   const r = route(); renderTop(r);
   const app = document.getElementById("app"); app.className = "view-" + r;
+  const p = r === "patient" ? byId("patients", S.patientId) : null;
+  // Assistant screen is active only inside the patient view, after caregiver consent.
+  const onAssist = !!p && !!p.caregiver_consent && S.pTab === "assistant";
+  const wasAssist = !document.getElementById("assist-view").hidden;
   app.innerHTML = r === "patient" ? vPatient() : r === "caregiver" ? vCare() : r === "clinic" ? vClinic() : vHome();
-  if (r === "patient" && S.pTab === "assistant" && AGENT_ID && !elLoaded) { const s = document.createElement("script"); s.src = "https://unpkg.com/@elevenlabs/convai-widget-embed"; s.async = true; document.body.appendChild(s); elLoaded = true; }
+  app.classList.toggle("view-assist", onAssist);
+  const av = document.getElementById("assist-view");
+  if (onAssist) {
+    if (!wasAssist) stopAudio(); // entering: silence any playing med audio / TTS so it cannot clash with the agent
+    ensureAssistScript(); refreshAssistChrome(); mountAssist();
+    av.hidden = false;
+  } else {
+    if (wasAssist) endAssistSession();
+    av.hidden = true;
+  }
   const up = document.getElementById("up");
   if (up) up.addEventListener("change", () => { const f = up.files && up.files[0]; if (!f) return; startScan("D06", URL.createObjectURL(f)); });
 }
@@ -806,6 +844,11 @@ document.addEventListener("click", e => {
   else if (a === "reset") openModal(`<h2>${t("reset")}</h2><p>${t("resetQ")}</p><div class="row"><button class="btn danger" data-act="reset-yes">${t("resetYes")}</button><button class="btn ghost" data-act="close">${t("cancel")}</button></div>`);
   else if (a === "reset-yes") { db = freshSeed(); S.scan = null; S.err = {}; save(); closeModal(); toast(t("resetDone")); render(); }
   else if (a === "close") closeModal();
+  else if (a === "go-assist") { S.pTab = "assistant"; render(); }
+  else if (a === "assist-retry") { agentFailed = false; elLoaded = false; render(); }
+  // Voice-agent quick actions (Rawan's feature), living in the persistent chrome.
+  else if (a === "book-appt") window.bookApptByVoice();
+  else if (a === "call-pharm") window.callPharmacistToPrepare();
   else if (a === "take") {
     const m = byId("patient_meds", mid);
     if (m && m.as_needed && m.status === "approved" && (m.max_daily_doses || m.min_interval_minutes)) {
