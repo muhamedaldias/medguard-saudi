@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://medguard-saudi.vercel.app" target="_blank" rel="noopener noreferrer">
+  <a href="https://wadha-uiux.github.io/medguard-saudi/" target="_blank" rel="noopener noreferrer">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset=".github/logo-dark.svg">
       <img alt="MedGuard Saudi" src=".github/logo-light.svg" width="400" style="max-width: 100%;">
@@ -11,12 +11,12 @@
 
 <p align="center">
   <a href="https://github.com/wadha-uiux/medguard-saudi/actions/workflows/ci.yml"><img src="https://github.com/wadha-uiux/medguard-saudi/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
-  <a href="https://medguard-saudi.vercel.app"><img src="https://img.shields.io/badge/Live_Demo-medguard--saudi.vercel.app-0E6B63?logo=vercel&logoColor=white" alt="Live demo"></a>
+  <a href="https://wadha-uiux.github.io/medguard-saudi/"><img src="https://img.shields.io/badge/Live_Demo-wadha--uiux.github.io-0E6B63?logo=github&logoColor=white" alt="Live demo"></a>
   <a href="https://img.shields.io/badge/prototype-educational_only-F2B84B" target="_blank"><img src="https://img.shields.io/badge/prototype-educational_only-F2B84B" alt="Prototype"></a>
 </p>
 
 <p align="center">
-  <a href="README.ar.md"><img src="https://img.shields.io/badge/%D8%A7%D9%84%D9%86%D8%B3%D8%AE%D8%A9_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9-%D8%A7%D9%82%D8%B1%D8%A3_%D8%A7%D9%84%D8%AF%D9%84%D9%8A%D9%84_%D8%A8%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9-0E6B63?style=for-the-badge" alt="النسخة العربية — اقرأ الدليل بالعربية"></a>
+  <a href="README.ar.md"><b>🇸🇦 النسخة العربية — اقرأ الدليل بالعربية</b></a>
 </p>
 
 ---
@@ -33,9 +33,9 @@
 
 ## Live demo
 
-The production deployment is served from the fork by Vercel:
+The site is published via **GitHub Pages**, straight from the `main` branch:
 
-**https://medguard-saudi.vercel.app**
+**https://wadha-uiux.github.io/medguard-saudi/**
 
 Pick any role on the login screen — in this prototype **sign-in performs no verification**: any name and any ID are accepted (Saudi national IDs start with `1` for citizens and `2` for residents), and empty fields fall back to the demo persona.
 
@@ -110,13 +110,9 @@ Then open the printed URL in a browser. Opening `index.html` directly from disk 
 
 ## Deployment
 
-Production is deployed with the Vercel CLI from the project folder:
+The site is published automatically via **GitHub Pages** from the `main` branch (repository root). Every merge into `main` redeploys the site within a couple of minutes — no manual steps required.
 
-```sh
-npx vercel deploy --prod
-```
-
-The deployment is tied to the CLI session rather than a Git branch, so pushing code alone does not publish it.
+> Browser caching can delay the update by up to 10 minutes; a hard refresh (`Ctrl+Shift+R`) shows the latest version immediately.
 
 ## Quality checks
 
@@ -141,7 +137,17 @@ Issues and pull requests are welcome. Before opening a PR:
 2. Add seed-consistent data only (unique IDs, resolvable references)
 3. Verify your change in a real browser in both languages and both themes
 
+## Team
+
+| [<img src="https://avatars.githubusercontent.com/u/349929104?v=4&s=96" width="88" alt="Wadha" style="border-radius: 50%;">](https://github.com/wadha-uiux) | [<img src="https://avatars.githubusercontent.com/u/296670347?v=4&s=96" width="88" alt="muhamedaldias" style="border-radius: 50%;">](https://github.com/muhamedaldias) | [<img src="https://avatars.githubusercontent.com/u/356302636?v=4&s=96" width="88" alt="Rawan" style="border-radius: 50%;">](https://github.com/Ron-67hu) |
+|:---:|:---:|:---:|
+| **Wadha** | **Mohamed** | **Rawan** |
+| Project owner · [@wadha-uiux](https://github.com/wadha-uiux) | Core contributor · [@muhamedaldias](https://github.com/muhamedaldias) | Contributor · [@Ron-67hu](https://github.com/Ron-67hu) |
 
 <p align="center">
-  Built with care by the MedGuard Saudi team · <a href="https://medguard-saudi.vercel.app">Live demo</a>
+  <a href="README.ar.md"><b>🇸🇦 النسخة العربية — اقرأ الدليل بالعربية</b></a>
+</p>
+
+<p align="center">
+  Built with care by the MedGuard Saudi team · <a href="https://wadha-uiux.github.io/medguard-saudi/">Live demo</a>
 </p>
