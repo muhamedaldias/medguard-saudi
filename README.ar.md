@@ -145,10 +145,10 @@ CI يعمل على كل رفع وطلب دمج (`static-checks`، أقل من 20
 
 ## الفريق
 
-| [<img src="https://avatars.githubusercontent.com/u/349929104?v=4&s=96" width="88" alt="Wadha" style="border-radius: 50%;">](https://github.com/wadha-uiux) | [<img src="https://avatars.githubusercontent.com/u/296670347?v=4&s=96" width="88" alt="muhamedaldias" style="border-radius: 50%;">](https://github.com/muhamedaldias) | [<img src="https://avatars.githubusercontent.com/u/356302636?v=4&s=96" width="88" alt="Rawan" style="border-radius: 50%;">](https://github.com/Ron-67hu) |
+| [<img src=".github/avatar-wadha-uiux.svg" width="88" alt="وضحى">](https://github.com/wadha-uiux) | [<img src=".github/avatar-muhamedaldias.svg" width="88" alt="محمد">](https://github.com/muhamedaldias) | [<img src=".github/avatar-Ron-67hu.svg" width="88" alt="روان">](https://github.com/Ron-67hu) |
 |:---:|:---:|:---:|
 | **وضحى** | **محمد** | **روان** |
-| مالكة المشروع · [@wadha-uiux](https://github.com/wadha-uiux) | مطور رئيسي · [@muhamedaldias](https://github.com/muhamedaldias) | مساهمة · [@Ron-67hu](https://github.com/Ron-67hu) |
+| مالكة المشروع · [@wadha-uiux](https://github.com/wadha-uiux) | مطور رئيسي · [@muhamedaldias](https://github.com/muhamedaldias) | مطوّرة · [@Ron-67hu](https://github.com/Ron-67hu) |
 
 <p align="center">
   <a href="README.md"><b>🇬🇧 English Version — Read the guide</b></a>
