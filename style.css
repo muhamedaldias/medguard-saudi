@@ -166,6 +166,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .notice-banner b{font-size:22px}
 .btn.missed{background:var(--high);color:#fff}
 .btn.missed:disabled{opacity:.85;cursor:not-allowed}
+.dose.is-missed{border-color:var(--high)}
 .cd-lbl{display:block;font-size:14px;font-weight:500;color:var(--muted);margin-top:4px;text-align:center;line-height:1.5}
 .slot h2 .rng{font-size:14px;font-weight:600;color:var(--muted)}
 

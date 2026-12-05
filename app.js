@@ -545,13 +545,17 @@ function syncDoseNotices() {
   db.patients.forEach(p => dosesToday(p.id).forEach(x => {
     if (x.log) return;
     const late = mins(nowHM()) - mins(x.tm);
-    const kind = late >= 0 ? "due" : late >= -30 ? "pre30" : null;
+    // "due" is only meaningful inside the open window — past the grace the
+    // button is closed and the occurrence is a missed alert, not a reminder.
+    const kind = late > MISSED_GRACE_MIN ? null : late >= 0 ? "due" : late >= -30 ? "pre30" : null;
     if (!kind || ns.some(n => n.patient_med_id === x.m.id && n.scheduled_at === x.sch && n.kind === kind)) return;
     ns.push({ id: uid("N"), patient_id: p.id, patient_med_id: x.m.id, scheduled_at: x.sch, kind, created_at: nowISO() });
     changed = true;
-    // Toast once, from whichever tab created the record — but never on the
-    // signed-out login screen, where a floating toast would be confusing.
-    if (route() !== "home") toast(`🔔 ${kind === "pre30" ? t("noticeIn30") : t("noticeNow")}: ${L(drugOf(x.m), "brand")} — ${timeLabel(x.tm)}`);
+    // Toast once, from whichever tab created the record — only in the
+    // patient view for that patient (the caregiver/doctor see the same
+    // state through the banner and their own screens), and never on the
+    // signed-out login screen where a floating toast would be confusing.
+    if (route() === "patient" && x.m.patient_id === S.patientId) toast(`🔔 ${kind === "pre30" ? t("noticeIn30") : t("noticeNow")}: ${L(drugOf(x.m), "brand")} — ${timeLabel(x.tm)}`);
   }));
   return changed;
 }
