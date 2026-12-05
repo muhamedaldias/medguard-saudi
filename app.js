@@ -139,7 +139,7 @@ en: {
   listen: "Listen", share: "Send on WhatsApp", close: "Close", instructions: "Instructions", duration: "Duration", precautions: "Precautions", ingredient: "Active ingredient", num: "No.",
   askMe: "Ask me about your medicines", assistHint: "Press the call button and speak.",
   assistCall: "Start voice call", backToday: "Back to Today's medicines",
-  noAgent: "The voice assistant appears here once the agent-id is pasted at the top of the code (const AGENT_ID).", micNote: "The microphone works on the published link (Netlify) in Edge or Chrome.",
+  noAgent: "The voice assistant appears here once the agent-id is pasted at the top of the code (const AGENT_ID).", micNote: "The microphone works on the published link in Edge or Chrome.",
   ex: ["What do I take at noon?", "What is the red pill?", "When is my next appointment?", "وش أدويتي الليلة؟"],
   nextDoses: "Next doses", appts: "Appointments", remind3: "Reminder 3 days before", remindNight: "Reminder the night before", refill: "Running low",
   daysLeft: "Lasts about", days: "days", noRefill: "Every medicine lasts more than a week", allDone: "All of today's doses are done",
@@ -1269,7 +1269,8 @@ function syncAssistContext(w) {
   const el = w || document.querySelector("#assist-view elevenlabs-convai");
   if (!el) return;
   el.setAttribute("dynamic-variables", JSON.stringify(assistVars()));
-  el.setAttribute("language", lang === "ar" ? "ar" : "en");
+  // No fixed language: the agent detects Arabic or English from what the patient says.
+  el.removeAttribute("language");
 }
 
 // Hang up when the user leaves the assistant screen: mic indicator off, minutes
