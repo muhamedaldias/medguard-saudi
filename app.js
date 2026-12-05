@@ -704,7 +704,26 @@ function kApprove(p) {
 const val = id => { const el = document.getElementById(id); return el ? el.value.trim() : ""; };
 const chk = id => { const el = document.getElementById(id); return !!(el && el.checked); };
 function showErr(k, msg) { const el = document.getElementById("er-" + k); if (el) { el.textContent = msg; el.scrollIntoView({ block: "center" }); } }
-function resolveRelated(m) { db.alerts.forEach(a => { if (a.status === "new" && (a.med_ids || []).includes(m.id)) { a.status = "reviewed"; a.reviewed_by = "U4"; } }); }
+// Alerts are safety records and must never be closed silently on the
+// pharmacist's behalf. Resolving them is only legitimate when the med is
+// APPROVED: the pharmacist sees all related alerts inline in the review card,
+// so approval is an informed decision — recorded explicitly for audit.
+// On rejection the alerts stay "new": an early_depletion alert outlives a
+// rejected renewal, and remaining alerts are still explicitly acknowledged
+// through the alert "ack" action. The decision guard keeps this safe even if
+// a future call site passes the wrong decision.
+function resolveRelated(m, decision) {
+  if (decision !== "approved") return;
+  db.alerts.forEach(a => {
+    if (a.status === "new" && (a.med_ids || []).includes(m.id)) {
+      a.status = "reviewed";
+      a.reviewed_by = "U4";
+      a.reviewed_at = nowISO();
+      a.review_reason = "med_approved";
+      a.review_med_id = m.id;
+    }
+  });
+}
 function approve(mid) {
   const m = byId("patient_meds", mid), d = drugOf(m);
   const times = ["07:00", "08:00", "13:00", "20:00", "21:00"].filter(x => chk(`tm-${mid}-${x.replace(":", "")}`)), prn = chk(`tm-${mid}-prn`);
@@ -720,14 +739,14 @@ function approve(mid) {
   }
   Object.assign(m, { status: "approved", times, as_needed: !times.length, dose_tabs: dt, color: val("co-" + mid), number: Number(val("nu-" + mid)) || 1, symbol: val("sy-" + mid), ...prnCfg,
     instructions_ar: ia, instructions_en: val("ie-" + mid) || ia, duration_ar: val("du-" + mid) || "", duration_en: val("du-" + mid) || "", precautions_ar: val("pr-" + mid), precautions_en: val("pr-" + mid), approved_by: "U4" });
-  resolveRelated(m); delete S.err[mid];
+  resolveRelated(m, "approved"); delete S.err[mid];
   db.plan_changes.push({ id: uid("PC"), patient_id: m.patient_id, patient_med_id: m.id, date: today(), by: "U4", change_ar: `اعتماد ${d.brand_ar}`, change_en: `${d.brand_en} approved` });
   save(); toast(t("approvedMsg")); render();
 }
 function reject(mid) {
   const m = byId("patient_meds", mid), d = drugOf(m), note = val("no-" + mid);
   if (!note) return showErr(mid, t("needNote"));
-  Object.assign(m, { status: "rejected", pharmacist_note: note }); resolveRelated(m); delete S.err[mid];
+  Object.assign(m, { status: "rejected", pharmacist_note: note }); resolveRelated(m, "rejected"); delete S.err[mid];
   db.plan_changes.push({ id: uid("PC"), patient_id: m.patient_id, patient_med_id: m.id, date: today(), by: "U4", change_ar: `لم يُعتمد ${d.brand_ar}: ${note}`, change_en: `${d.brand_en} not approved: ${note}` });
   save(); toast(t("rejectedMsg")); render();
 }
@@ -780,8 +799,42 @@ function mountAssist() {
   if (!slot.querySelector("elevenlabs-convai")) {
     const w = document.createElement("elevenlabs-convai");
     w.setAttribute("agent-id", AGENT_ID);
+    syncAssistContext(w); // patient context + language are set before first connect
     slot.appendChild(w);
   }
+}
+
+// Patient context for the agent (feature 9 phase 2): the widget's
+// dynamic-variables attribute feeds {{variables}} in the agent's system
+// prompt, and the language attribute aligns the conversation language with
+// the UI language. Values follow the current UI language; names are also
+// provided explicitly in both languages so any prompt variant can use them.
+function assistVars() {
+  const p = byId("patients", S.patientId);
+  if (!p) return {}; // unknown patient: emit empty context instead of crashing render
+  const meds = medsOf(p.id).filter(m => m.status === "approved").map(m => {
+    const d = drugOf(m);
+    if (!d) return null; // dangling drug ref: skip the med instead of crashing render
+    const tm = (m.times || []).map(x => timeLabel(x)).join(", ");
+    const prn = m.as_needed ? (lang === "ar" ? t("asNeeded") + " فقط" : t("asNeeded") + " only") : "";
+    const base = lang === "ar" ? `${d.brand_ar} ${d.strength}` : `${d.brand_en} ${d.strength}`;
+    return [base, tm, prn].filter(Boolean).join(" · ");
+  }).filter(Boolean);
+  return {
+    lang,
+    patient_name: L(p, "name"),
+    patient_name_ar: p.name_ar, patient_name_en: p.name_en,
+    patient_age: p.age,
+    meds_summary: meds.join(SEP()),
+  };
+}
+// Push the current context onto the widget. Only attributes change — the
+// element itself is never replaced or moved (feature 9 invariant).
+function syncAssistContext(w) {
+  const el = w || document.querySelector("#assist-view elevenlabs-convai");
+  if (!el) return;
+  el.setAttribute("dynamic-variables", JSON.stringify(assistVars()));
+  el.setAttribute("language", lang === "ar" ? "ar" : "en");
 }
 
 // End the call when the user leaves the assistant screen: mic indicator off, minutes saved.
@@ -803,7 +856,7 @@ function render() {
   const av = document.getElementById("assist-view");
   if (onAssist) {
     if (!wasAssist) stopAudio(); // entering: silence any playing med audio / TTS so it cannot clash with the agent
-    ensureAssistScript(); refreshAssistChrome(); mountAssist();
+    ensureAssistScript(); refreshAssistChrome(); mountAssist(); syncAssistContext();
     av.hidden = false;
   } else {
     if (wasAssist) endAssistSession();
@@ -883,7 +936,7 @@ document.addEventListener("click", e => {
   else if (a === "count-save") { const v = Number(val("cnt")); if (val("cnt") !== "" && v >= 0) recordCount(mid, v); }
   else if (a === "send-review") { const pid = byId("users", "U2").patient_ids[0]; db.reviews.push({ id: uid("R"), patient_id: pid, requested_by: "U2", requested_at: nowISO(), reviewer: "U4", status: "pending" }); save(); toast(t("reviewSent")); render(); }
   else if (a === "kpt") { S.kPatient = b.dataset.p; render(); }
-  else if (a === "ack") { const al = byId("alerts", b.dataset.a); al.status = "reviewed"; al.reviewed_by = "U4"; save(); render(); }
+  else if (a === "ack") { const al = byId("alerts", b.dataset.a); if (al && al.status === "new") { al.status = "reviewed"; al.reviewed_by = "U4"; al.reviewed_at = nowISO(); al.review_reason = "manual_ack"; save(); render(); } }
   else if (a === "save-check") {
     const p = byId("patients", S.kPatient), ck = { dose: chk("ck-dose"), duration: chk("ck-duration"), kidney_liver: chk("ck-kidney_liver"), elderly_fit: chk("ck-elderly_fit") };
     const pend = db.reviews.find(r => r.patient_id === p.id && r.status === "pending");
