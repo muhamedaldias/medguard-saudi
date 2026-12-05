@@ -161,6 +161,14 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .missed-banner{margin:14px 0;background:var(--hi-bg);border-inline-start:6px solid var(--high);border-radius:14px;padding:14px 18px;font-size:19px;display:grid}
 .missed-banner b{font-size:22px}
 .missed-banner.quiet{background:var(--md-bg);border-inline-start-color:var(--med)}
+/* dose-time engine: live countdown, closed dose, reminders banner */
+.notice-banner{margin:14px 0;background:var(--md-bg);border-inline-start:6px solid var(--med);border-radius:14px;padding:14px 18px;font-size:19px;display:grid;gap:8px}
+.notice-banner b{font-size:22px}
+.btn.missed{background:var(--high);color:#fff}
+.btn.missed:disabled{opacity:.85;cursor:not-allowed}
+.dose.is-missed{border-color:var(--high)}
+.cd-lbl{display:block;font-size:14px;font-weight:500;color:var(--muted);margin-top:4px;text-align:center;line-height:1.5}
+.slot h2 .rng{font-size:14px;font-weight:600;color:var(--muted)}
 
 /* RAWAN-7: voice assistant action buttons (book appointment + request pharmacist) */
 .assist-actions {
@@ -184,27 +192,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .nafath svg{color:#0A7B41}
 .nf-head{display:flex;align-items:center;gap:12px;text-align:start}
 .nf-head svg{color:#0A7B41;flex:none}
-.nf-steps{display:flex;gap:8px;justify-content:center;margin-top:4px}
-.nf-steps i{width:34px;height:6px;border-radius:4px;background:var(--line)}
-.nf-steps i.on{background:#0A7B41}
 #nf-id{letter-spacing:.08em;font-size:20px}
-.nf-wait-msg{font-weight:700;font-size:18px}
-.nf-code{display:inline-grid;place-items:center;justify-self:center;min-width:200px;max-width:100%;font-size:56px;font-weight:800;letter-spacing:.2em;direction:ltr;border:2px solid #0A7B41;border-radius:16px;padding:10px 26px;color:#0A7B41;background:var(--card)}
-.nf-wait{font-weight:700;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:0}
-.nf-count{font-weight:400;color:var(--muted)}
-.nf-phone{width:min(300px,100%);margin:6px auto 0;border:2px solid var(--line);border-radius:26px;padding:10px;background:var(--card);text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.14)}
-.nf-phone-top{display:flex;align-items:center;gap:6px;justify-content:center;padding:4px 0 8px;color:#0A7B41;font-weight:800}
-.nf-dot{width:8px;height:8px;border-radius:50%;background:var(--line)}
-.nf-phone-body{border-top:1px solid var(--line);padding-top:10px;display:grid;gap:10px}
-.nf-app-title{font-weight:800;color:var(--muted);font-size:14px;margin:0}
-.nf-req{border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:8px}
-.nf-req-id{color:var(--muted);margin:0}
-.nf-req-code{font-size:40px;font-weight:800;letter-spacing:.15em;color:#0A7B41;direction:ltr}
-.nf-ok{background:#0A7B41}
-.nf-no{color:var(--high);border-color:var(--high)}
-.nf-done{display:grid;justify-items:center;gap:8px;text-align:center;padding:18px 0}
-.nf-done-ic{color:var(--ok)}
-.nf-fail-t{color:var(--high);font-size:20px}
 .nf-session{border:1.5px solid #0A7B41}
 .nf-session svg{color:#0A7B41;flex:none}
 .doc-pt h3{margin:0}
@@ -213,3 +201,12 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .consent-req{background:var(--md-bg);border:1px solid var(--med);border-radius:14px;padding:12px 14px;display:grid;gap:6px;margin-top:8px}
 .nf-audit{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px}
 .nf-audit li{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+/* Login gate: the role cards are now buttons that open the inline sign-in form
+   (no navigation), the chosen role is highlighted, and the form keeps the
+   Nafath branding of the rest of the app. */
+button.role{font:inherit;text-align:start;cursor:pointer;width:100%}
+.role.on{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand)}
+.login-form{max-width:520px;margin:22px auto 0;display:grid;gap:14px}
+.chip.sess{gap:6px}
+.chip.sess svg{flex:none}
