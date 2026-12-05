@@ -141,10 +141,6 @@ Issues and pull requests are welcome. Before opening a PR:
 
 | [<img src="https://avatars.githubusercontent.com/u/349929104?v=4&s=96" width="88" alt="Wadha" style="border-radius: 50%;">](https://github.com/wadha-uiux) | [<img src="https://avatars.githubusercontent.com/u/296670347?v=4&s=96" width="88" alt="muhamedaldias" style="border-radius: 50%;">](https://github.com/muhamedaldias) | [<img src="https://avatars.githubusercontent.com/u/356302636?v=4&s=96" width="88" alt="Rawan" style="border-radius: 50%;">](https://github.com/Ron-67hu) |
 |:---:|:---:|:---:|
-| **Wadha** | **Mohamed** | **Rawan** |
+| **Wadha** | **Muhammed** | **Rawan** |
 | Project owner · [@wadha-uiux](https://github.com/wadha-uiux) | Core contributor · [@muhamedaldias](https://github.com/muhamedaldias) | Contributor · [@Ron-67hu](https://github.com/Ron-67hu) |
 
-
-<p align="center">
-  Built with care by the MedGuard Saudi team · <a href="https://wadha-uiux.github.io/medguard-saudi/">Live demo</a>
-</p>
