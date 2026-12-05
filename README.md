@@ -144,9 +144,6 @@ Issues and pull requests are welcome. Before opening a PR:
 | **Wadha** | **Mohamed** | **Rawan** |
 | Project owner · [@wadha-uiux](https://github.com/wadha-uiux) | Core contributor · [@muhamedaldias](https://github.com/muhamedaldias) | Contributor · [@Ron-67hu](https://github.com/Ron-67hu) |
 
-<p align="center">
-  <a href="README.ar.md"><b>🇸🇦 النسخة العربية — اقرأ الدليل بالعربية</b></a>
-</p>
 
 <p align="center">
   Built with care by the MedGuard Saudi team · <a href="https://wadha-uiux.github.io/medguard-saudi/">Live demo</a>
